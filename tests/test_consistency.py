@@ -307,16 +307,13 @@ def test_plugin_manifests_are_wellformed():
         assert found, f"{entry['name']} 의 skills/ 에 SKILL.md 가 없다"
 
 
-def test_plugin_version_matches_package_version():
-    """플러그인 version 이 낡으면 사용자가 갱신을 받지 못한다."""
+def test_plugin_has_no_pinned_version():
+    """포크는 버전을 적지 않는다. 적으면 커밋을 올려도 「이미 최신」으로 판정되어 갱신되지 않는다."""
     import json
 
-    pkg = json.loads(read(ROOT / "package.json"))["version"]
     manifest = json.loads(
-        read(ROOT / "plugins" / "korean-report" / ".claude-plugin" / "plugin.json"))["version"]
-    market = json.loads(read(ROOT / ".claude-plugin" / "marketplace.json"))
-    assert manifest == pkg, f"plugin.json {manifest} · package.json {pkg}"
-    assert market["metadata"]["version"] == pkg, "marketplace metadata.version 이 어긋난다"
+        read(ROOT / "plugins" / "korean-report" / ".claude-plugin" / "plugin.json"))
+    assert "version" not in manifest
 
 
 def test_mark_pins_its_text_color():
