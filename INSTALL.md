@@ -1,6 +1,6 @@
 # 설치
 
-`korean-report` 플러그인에는 `korean-report-doc`과 `korean-report-style` 두 스킬이
+`korean-report` 플러그인에는 `uno-report-doc`과 `uno-report-style` 두 스킬이
 포함되어 있습니다. 실행 환경에 맞는 설치 경로 하나를 선택합니다.
 
 | 실행 환경 | 권장 배포 경로 | 갱신 방법 |
@@ -92,7 +92,7 @@ bash scripts/install.sh codex cursor
 bash scripts/install.sh --project
 ```
 
-셸 설치기에는 Node가 필요하지 않습니다. `korean-report-doc`으로 문서를 빌드할 때는
+셸 설치기에는 Node가 필요하지 않습니다. `uno-report-doc`으로 문서를 빌드할 때는
 Node 20 이상이 별도로 필요합니다.
 
 ## OpenCode
@@ -119,7 +119,7 @@ OpenCode를 다시 시작하면 플러그인의 `config` hook이 패키지에 �
 
 ## 설치 확인
 
-새 세션에서 스킬 목록을 엽니다. `korean-report-doc`과 `korean-report-style`이 모두
+새 세션에서 스킬 목록을 엽니다. `uno-report-doc`과 `uno-report-style`이 모두
 표시되어야 합니다.
 
 ```text
@@ -136,7 +136,7 @@ OpenCode를 다시 시작하면 플러그인의 `config` hook이 패키지에 �
 | OpenCode 수동 설치 | `~/.config/opencode/skills/` | `./.opencode/skills/` |
 
 각 스킬 폴더의 바로 아래에 `SKILL.md`가 있어야 합니다. 예를 들어
-`korean-report-doc/SKILL.md`는 인식되지만 폴더가 한 번 더 중첩된 경로는 인식되지 않습니다.
+`uno-report-doc/SKILL.md`는 인식되지만 폴더가 한 번 더 중첩된 경로는 인식되지 않습니다.
 
 ## 기본 사용
 
@@ -150,21 +150,21 @@ OpenCode를 다시 시작하면 플러그인의 `config` hook이 패키지에 �
 Codex에서는 스킬을 명시적으로 지정할 수도 있습니다.
 
 ```text
-$korean-report-doc 이 데이터로 진행현황 문서를 작성해 줘.
+$uno-report-doc 이 데이터로 진행현황 문서를 작성해 줘.
 ```
 
-문체·프레이밍·정확성 검토에는 `korean-report-style`만 적용됩니다. HTML이나 PDF 산출물 제작에는
-`korean-report-doc`과 `korean-report-style`이 함께 적용됩니다.
+문체·프레이밍·정확성 검토에는 `uno-report-style`만 적용됩니다. HTML이나 PDF 산출물 제작에는
+`uno-report-doc`과 `uno-report-style`이 함께 적용됩니다.
 
 ## 문서 빌드 의존성
 
-`korean-report-style`의 형태소 검사(활용형까지 판정하는 광의 어간 · 어체 혼용 검사)에는
+`uno-report-style`의 형태소 검사(활용형까지 판정하는 광의 어간 · 어체 혼용 검사)에는
 `kiwipiepy`가 필요합니다. 설치되어 있지 않으면 검사기가 종료 코드 3(일부 검사 미수행)을 반환합니다.
 
 ```bash
 python3 -m pip install kiwipiepy
 ```
- `korean-report-doc`의 HTML
+ `uno-report-doc`의 HTML
 빌드에는 Node 20 이상과 KaTeX가 필요합니다.
 
 ```bash
@@ -182,7 +182,7 @@ python3 -m playwright install chromium
 쓰려면 사용 권한이 있는 WOFF2 파일을 `mathbuild.js`의 `--font` 인자로 지정합니다.
 
 ```bash
-DOC_SKILL=/absolute/path/to/korean-report-doc
+DOC_SKILL=/absolute/path/to/uno-report-doc
 
 node "$DOC_SKILL/assets/mathbuild.js" raw.html report.html \
   --assets "$DOC_SKILL/assets"
@@ -211,7 +211,7 @@ claude.ai 웹에 업로드할 `.skill` 압축 파일도 소스 저장소에서 �
 npm run pack
 ```
 
-`dist/korean-report-doc.skill`과 `dist/korean-report-style.skill`을 Claude의
+`dist/uno-report-doc.skill`과 `dist/uno-report-style.skill`을 Claude의
 Settings → Capabilities에서 각각 업로드합니다.
 
 ## 실행 코드와 권한

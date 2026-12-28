@@ -44,9 +44,9 @@ ruff check .
 
 ```bash
 python examples/build_example.py
-node plugins/korean-report/skills/korean-report-doc/assets/mathbuild.js \
+node plugins/korean-report/skills/uno-report-doc/assets/mathbuild.js \
      dist/example_deck_raw.html dist/example_deck.html \
-     --assets plugins/korean-report/skills/korean-report-doc/assets
+     --assets plugins/korean-report/skills/uno-report-doc/assets
 python scripts/qa.py dist/example_deck.html --pdf --shot dist/shots
 ```
 
@@ -109,7 +109,7 @@ python scripts/qa.py dist/example_deck.html --pdf --shot dist/shots
 
 **대상이 아닌 문서가 있는 이유** — 규약은 보고서·협의 자료의 장르 규칙이고,
 README 는 처음 온 사람이 자기 문제를 알아보게 하는 글입니다. 장르가 다르면 규칙도
-다르다는 것 자체가 `korean-report-style` §7 이 규정하는 판단입니다. 그 사실은
+다르다는 것 자체가 `uno-report-style` §7 이 규정하는 판단입니다. 그 사실은
 README 에도 명시되어 있습니다.
 
 검사가 보는 것은 둘입니다.
@@ -126,7 +126,7 @@ README 에도 명시되어 있습니다.
 **없는 파일을 가리키지 않습니다.** 백틱으로 적은 경로는 검사가 실재를 확인합니다.
 
 **건수·수치를 과장하지 않습니다.** README 의 치환 목록 건수는 실제 표 행 수와
-대조됩니다. `korean-report-style` §3 이 요구하는 정확성을 저장소 자신에게도 적용합니다.
+대조됩니다. `uno-report-style` §3 이 요구하는 정확성을 저장소 자신에게도 적용합니다.
 
 **코드 예시에 구버전 마커를 쓰지 않습니다.** 산문에서 "쓰지 말라"고 언급하는 것은 괜찮습니다.
 

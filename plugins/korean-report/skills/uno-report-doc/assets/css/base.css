@@ -11,7 +11,7 @@
 /* 한글 typesetting — 어절 단위로 줄을 바꾼다. overflow-wrap 이 URL 같은
    분절 불가 문자열의 넘침을 방지한다. 둘은 짝이다 */
 html{scroll-behavior:smooth;word-break:keep-all;overflow-wrap:anywhere;line-break:strict}
-table,.metric .mval,.gantt{font-variant-numeric:tabular-nums}
+table,.gantt{font-variant-numeric:tabular-nums}
 h1,h2,h3,.hero{text-wrap:balance}
 body{font-family:var(--font-body);color:var(--ink);background:var(--surface);
  font-size:var(--t0);line-height:var(--lh0);letter-spacing:var(--tr0);-webkit-font-smoothing:antialiased}
@@ -79,7 +79,6 @@ svg.fig .fi-line{fill:var(--fig-line)}
 svg.fig .fi-soft{fill:var(--fig-soft)}
 svg.fig .fi-pale{fill:var(--fig-pale)}
 svg.fig .fi-canvas{fill:var(--surface)}
-svg.fig .fi-oncard{fill:var(--surface)}   /* 잉크 헤더 바 위의 글자 */
 svg.fig .fi-none{fill:none}
 svg.fig .st-ink{stroke:var(--ink)}
 svg.fig .st-ink48{stroke:var(--ink-3)}
@@ -118,16 +117,6 @@ svg.fig .st-line{stroke:var(--fig-line)}
 .gantt .gline{position:absolute;top:0;width:0;border-left:1px solid var(--rule);height:5px}
 .gantt .gline span{position:absolute;top:6px;left:3px;font-size:var(--g-mark);color:var(--ink-3);
  white-space:nowrap}
-
-/* ── metric cards (design.md §4.4) ──────────────────────── */
-.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--s-4);margin:var(--s-5) 0}
-.metric{border:1px solid var(--rule);border-radius:var(--r-lg);padding:var(--s-6)}
-.metric .mlabel{font-size:var(--t-1);line-height:var(--lh-1);color:var(--ink-3)}
-.metric .mval{font-size:clamp(var(--t5),3.6vw,var(--t8));font-weight:600;
- letter-spacing:var(--tr8);line-height:1.05;margin:var(--s-2) 0}
-.metric .mnote{font-size:var(--t-1);line-height:var(--lh-1);color:var(--ink-3)}
-.metric.gap{background:var(--surface-3);border-style:dashed}
-.metric.gap .mval{color:var(--ink-3)}
 
 /* ── tables ─────────────────────────────────────────────── */
 table{width:100%;border-collapse:collapse;margin:var(--s-5) 0 var(--s-2);
@@ -191,7 +180,6 @@ pre .c{color:var(--code-dim)}
 @media(max-width:640px){
  table{font-size:var(--t-2);line-height:var(--lh-2)} td{padding:9px 6px} th{padding:0 6px 7px}
  .katex-display{font-size:.92em}
- .metrics{grid-template-columns:1fr}
  .gantt{--glabel-w:92px}
 }
 

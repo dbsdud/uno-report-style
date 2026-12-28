@@ -1,12 +1,12 @@
 ---
-name: korean-report-style
+name: uno-report-style
 description: Korean-language conventions for technical reports, progress updates, meeting agendas, software handoffs, architecture documents, runbooks, API references, model evaluations, and consortium deliverables — content selection, prose register, framing of shortfalls and risks, terminology accuracy, and structural integrity after edits. Use this whenever writing or revising any Korean document intended for colleagues, partners, clients, or evaluators — 진행현황, 중간보고, 기술보고, 연구노트, 코드베이스 인수인계, 운영 문서, 협의 아젠다, 회의록, 제안서 — and also when the user asks to soften, reframe, tighten, or "말투를 바꿔달라" on Korean text. Apply it even for internal-only documents; the register rules are not about audience politeness but about the document reading as a report rather than as speech.
 ---
 
 # 한국어 보고 문서 문체
 
 기술·사업 문서의 한국어 서술 규약. 시각 디자인 규약(색·타이포·도해)과 제작 절차는
-`korean-report-doc` 스킬이 담당하며, 이 스킬의 범위는
+`uno-report-doc` 스킬이 담당하며, 이 스킬의 범위는
 **정보 선택·문장·framing**에 한정한다.
 
 표현을 다듬기 전에 §1.6에 따라 문서 목적과 독자에게 필요한 정보를 선정한다.
@@ -20,6 +20,25 @@ description: Korean-language conventions for technical reports, progress updates
 ---
 
 ## 1. 문체
+
+### 1.0 본문은 개조식
+
+**보고 문서의 본문은 개조식이 기본이다.** 이 절은 §1.4의 평서체 규정보다 우선한다.
+
+- 한 항목에 사실 하나, 한 줄 원칙
+- 종결은 명사형 또는 `~함`·`~됨`·`~임`
+- 수치와 결과를 앞에, 조건과 근거를 뒤에 배치
+- 원인·판단처럼 문장이 필요한 자리만 서술 문장 사용, 한 문단에 두 문장까지
+- 제목이나 표에서 전달한 내용을 문장으로 반복하지 않음
+- 병렬 항목은 카드가 아니라 목록이나 표로 구성
+
+> ✗ 검사 판정 기준을 정정한 결과 웨이퍼당 계측 시간이 900초에서 590초로 단축되었으며,
+>   이를 통해 전체 계측 효율이 크게 개선되었다.
+>
+> ✓ 웨이퍼당 계측 시간 900 → 590초로 단축 (검사 판정 기준 정정)
+
+연구노트·논문처럼 논증이 본문인 문서, 송부 메일, 사용자가 서술식을 요청한 문서는 예외다.
+`lint.py --outline` 이 문장형 종결의 목록 항목과 세 문장 이상의 문단을 보고한다.
 
 ### 1.1 제목은 명사구
 
@@ -394,7 +413,7 @@ loanwords = "english"   # 기본값은 "keep"
 2. **검사기를 돌린다.** 손으로 훑지 않는다 — 사람도 모델도 자기 문장은 못 본다.
 
    ```bash
-   python <스킬경로>/assets/lint.py 초안.md          # 걸린 곳을 줄·열로 낸다
+   python <스킬경로>/assets/lint.py 초안.md --outline  # 걸린 곳을 줄·열로 낸다
    python <스킬경로>/assets/lint.py 초안.md --fix    # 어미만 자동으로 고친다
    python <스킬경로>/assets/lint.py 산출물.html      # HTML typesetting 후에도 한 번 더
    python <스킬경로>/assets/lint.py 초안.md --heuristic       # software 표현 검토

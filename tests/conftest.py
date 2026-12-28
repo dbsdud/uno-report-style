@@ -9,8 +9,8 @@ sys.dont_write_bytecode = True
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SKILLS = ROOT / "plugins" / "korean-report" / "skills"
-DOC = SKILLS / "korean-report-doc"
-STYLE = SKILLS / "korean-report-style"
+DOC = SKILLS / "uno-report-doc"
+STYLE = SKILLS / "uno-report-style"
 ASSETS = DOC / "assets"
 CSS = ASSETS / "css"
 STYLE_ASSETS = STYLE / "assets"

@@ -6,7 +6,7 @@ build_before_after.py — README 용 전후 대비 자산을 만든다.
 
 두 가지를 낸다.
   dist/ba_before.html  브라우저 기본 스타일 (스킬 없이 HTML 로 저장한 상태)
-  dist/ba_after.html   korean-report-doc의 typesetting을 적용한 자립형 문서
+  dist/ba_after.html   uno-report-doc의 typesetting을 적용한 자립형 문서
 
 내용은 examples/before_after.md 의 「전」·「후」 원고와 같다.
 가상 사례 「B사 — 고객 문의 대응 체계 개선」이며 실재하는 기업·수치가 아니다.
@@ -18,7 +18,7 @@ import pathlib
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-ASSETS = ROOT / "plugins" / "korean-report" / "skills" / "korean-report-doc" / "assets"
+ASSETS = ROOT / "plugins" / "korean-report" / "skills" / "uno-report-doc" / "assets"
 sys.path.insert(0, str(ASSETS))
 
 from figures import (  # noqa: E402

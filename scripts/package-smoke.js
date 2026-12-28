@@ -70,16 +70,16 @@ const required = [
   ...Object.values(pkg.bin),
   '.claude-plugin/marketplace.json',
   'plugins/korean-report/.claude-plugin/plugin.json',
-  'plugins/korean-report/skills/korean-report-doc/SKILL.md',
-  'plugins/korean-report/skills/korean-report-doc/assets/mathbuild.js',
-  'plugins/korean-report/skills/korean-report-doc/assets/qa.py',
-  'plugins/korean-report/skills/korean-report-doc/assets/figures.py',
-  'plugins/korean-report/skills/korean-report-doc/assets/fonts/Pretendard-Regular.subset.woff2',
-  'plugins/korean-report/skills/korean-report-doc/assets/fonts/Pretendard-SemiBold.subset.woff2',
-  'plugins/korean-report/skills/korean-report-doc/assets/fonts/LICENSE.txt',
-  'plugins/korean-report/skills/korean-report-doc/assets/fonts/subset_glyphs.txt',
-  'plugins/korean-report/skills/korean-report-style/SKILL.md',
-  'plugins/korean-report/skills/korean-report-style/assets/lint.py',
+  'plugins/korean-report/skills/uno-report-doc/SKILL.md',
+  'plugins/korean-report/skills/uno-report-doc/assets/mathbuild.js',
+  'plugins/korean-report/skills/uno-report-doc/assets/qa.py',
+  'plugins/korean-report/skills/uno-report-doc/assets/figures.py',
+  'plugins/korean-report/skills/uno-report-doc/assets/fonts/Pretendard-Regular.subset.woff2',
+  'plugins/korean-report/skills/uno-report-doc/assets/fonts/Pretendard-SemiBold.subset.woff2',
+  'plugins/korean-report/skills/uno-report-doc/assets/fonts/LICENSE.txt',
+  'plugins/korean-report/skills/uno-report-doc/assets/fonts/subset_glyphs.txt',
+  'plugins/korean-report/skills/uno-report-style/SKILL.md',
+  'plugins/korean-report/skills/uno-report-style/assets/lint.py',
   'README.md', 'INSTALL.md', 'CHANGELOG.md', 'CONTRIBUTING.md', 'SECURITY.md',
   'docs/assets/logo.svg', 'docs/assets/banner-light.png', 'docs/assets/banner-dark.png',
   'docs/assets/ba_before.png', 'docs/assets/ba_after.png', 'docs/assets/ba_after_body.png',
@@ -123,7 +123,7 @@ async function checkOpenCode() {
   const skillNames = fs.readdirSync(paths[0])
     .filter((name) => fs.existsSync(path.join(paths[0], name, 'SKILL.md')))
     .sort();
-  const expected = ['korean-report-doc', 'korean-report-style'];
+  const expected = ['uno-report-doc', 'uno-report-style'];
   if (JSON.stringify(skillNames) !== JSON.stringify(expected)) {
     fail(`OpenCode 배포 스킬이 어긋난다 — ${skillNames.join(', ')}`);
   }

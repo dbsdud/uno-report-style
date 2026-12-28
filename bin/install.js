@@ -21,7 +21,7 @@ Claude Code와 Codex는 plugin marketplace 설치도 지원합니다.
 
 const ROOT = path.join(__dirname, '..');
 const SRC = path.join(ROOT, 'plugins', 'korean-report', 'skills');
-const SKILLS = ['korean-report-doc', 'korean-report-style'];
+const SKILLS = ['uno-report-doc', 'uno-report-style'];
 const KNOWN = ['claude', 'codex', 'cursor'];
 
 const argv = process.argv.slice(2);

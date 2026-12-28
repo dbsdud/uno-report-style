@@ -9,7 +9,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SRC="$ROOT/plugins/korean-report/skills"
-SKILLS=(korean-report-doc korean-report-style)
+SKILLS=(uno-report-doc uno-report-style)
 KNOWN=(claude codex cursor)
 
 AGENTS=(); SCOPE="global"

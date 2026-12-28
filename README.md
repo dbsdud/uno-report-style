@@ -1,6 +1,9 @@
+> [korean-report-skills](https://github.com/JangHyun-bin/korean-report-skills) 1.20.1 의 개인 포크입니다.
+> 본문은 개조식이 기본이고 카드형 배치를 쓰지 않습니다. 원본 변경은 `git fetch upstream && git merge upstream/main` 으로 받습니다.
+
 <img src="docs/assets/logo.svg" width="30" align="middle" alt=""> <b>korean-report-skills</b>
 
-[![tests](https://img.shields.io/badge/tests-564%20tests-3fb950)](../../actions)
+[![tests](https://img.shields.io/badge/tests-565%20tests-3fb950)](../../actions)
 [![release](https://img.shields.io/badge/release-v1.20.1-0066cc)](../../releases)
 [![plugin](https://img.shields.io/badge/plugin-Claude%20Code%20%C2%B7%20Codex%20%C2%B7%20OpenCode-8957e5)](INSTALL.md)
 [![license](https://img.shields.io/badge/license-Apache--2.0-d29922)](LICENSE)
@@ -10,15 +13,15 @@
 내용은 올바르더라도 번역체, 모호한 수치, 들쭉날쭉한 페이지 배치가 남으면 문서는 아직
 초안처럼 보입니다.
 
-`korean-report-style`은 문체와 근거를 다듬고, `korean-report-doc`은 그 내용을
+`uno-report-style`은 문체와 근거를 다듬고, `uno-report-doc`은 그 내용을
 일관된 `layout`으로 구성합니다. 이어서 HTML `typesetting`과 렌더 검사를 수행하고,
 필요하면 PDF와 검수용 스크린샷까지 생성합니다.
 
 여기서 `layout`은 페이지와 요소의 배치를, `typesetting`은 CSS·글꼴·수식을 반영해
 최종 HTML을 만드는 처리 단계를 뜻합니다.
 
-글만 다듬을 때는 `korean-report-style`을 사용합니다. HTML이나 PDF까지 필요할 때는
-`korean-report-doc`을 함께 사용합니다. Claude Code, Codex, Cursor, OpenCode에서
+글만 다듬을 때는 `uno-report-style`을 사용합니다. HTML이나 PDF까지 필요할 때는
+`uno-report-doc`을 함께 사용합니다. Claude Code, Codex, Cursor, OpenCode에서
 사용할 수 있습니다.
 
 <picture>
@@ -30,8 +33,8 @@
 
 | 스킬 | 맡는 일 | 결과 |
 |---|---|---|
-| `korean-report-style` | 문체, 프레이밍, 용어, 상태·근거 표기, 편집 후 정합성 검토 | 수정 원고와 lint 결과 |
-| `korean-report-doc` | 문서 구조, `paper`·`deck` 모드의 `layout`, 도해, 수식, HTML `typesetting`, 렌더 QA | 자립형 HTML과 선택적 PDF |
+| `uno-report-style` | 문체, 프레이밍, 용어, 상태·근거 표기, 편집 후 정합성 검토 | 수정 원고와 lint 결과 |
+| `uno-report-doc` | 문서 구조, `paper`·`deck` 모드의 `layout`, 도해, 수식, HTML `typesetting`, 렌더 QA | 자립형 HTML과 선택적 PDF |
 
 문체 스킬은 어미만 바꾸는 교정기가 아닙니다. 실측과 추정을 구분하고, 주장에 근거가
 있는지 확인하며, 리스크와 대응이 함께 적혀 있는지도 살핍니다. 문서 스킬을 함께 쓰면
@@ -49,7 +52,7 @@
 ```
 
 스킬 이름을 직접 적을 필요는 없습니다. 명시적으로 선택하려면 Codex에서는
-`$korean-report-doc`, Claude Code에서는 `/korean-report-doc`처럼 요청할 수 있습니다.
+`$uno-report-doc`, Claude Code에서는 `/uno-report-doc`처럼 요청할 수 있습니다.
 
 설명이나 요약만 요청하면 대화 안에서 답하고, 별도의 문서 파일은 만들지 않습니다.
 HTML이나 PDF처럼 완성된 산출물을 요청하면 문서 제작 절차를 시작합니다.
@@ -142,8 +145,8 @@ npx korean-report-skills --project       # 현재 프로젝트에 설치
 npx korean-report-skills --remove        # 복사한 스킬 제거
 ```
 
-설치 후 새 세션을 시작하고 스킬 목록에서 `korean-report-doc`과
-`korean-report-style`을 확인합니다. 갱신, 제거, 프로젝트 설치, claude.ai 업로드 절차는
+설치 후 새 세션을 시작하고 스킬 목록에서 `uno-report-doc`과
+`uno-report-style`을 확인합니다. 갱신, 제거, 프로젝트 설치, claude.ai 업로드 절차는
 [INSTALL.md](INSTALL.md)에 정리되어 있습니다.
 
 ## 문서 제작과 검수
@@ -162,7 +165,7 @@ npx korean-report-skills --remove        # 복사한 스킬 제거
 
 ### 문체 검사
 
-`korean-report-style`의 lint는 Markdown과 HTML의 가시 텍스트를 검사합니다.
+`uno-report-style`의 lint는 Markdown과 HTML의 가시 텍스트를 검사합니다.
 치환 목록 134건과 제목, 문맥 의존 표현, 어미 규칙, 형태소 규칙, 서식 규칙을
 여섯 갈래로 구분합니다.
 
@@ -214,8 +217,8 @@ runbook, API reference, 모델 평가, 회의록, 컨소시엄 산출물에도 �
 
 ## 필요한 실행 환경
 
-`korean-report-style`의 형태소 검사에는 `kiwipiepy`가 필요합니다. 없으면 검사기가 종료 코드 3(일부 검사 미수행)을 반환합니다.
-`korean-report-doc`으로 HTML을 빌드하려면 Node 20 이상과 KaTeX가 필요합니다.
+`uno-report-style`의 형태소 검사에는 `kiwipiepy`가 필요합니다. 없으면 검사기가 종료 코드 3(일부 검사 미수행)을 반환합니다.
+`uno-report-doc`으로 HTML을 빌드하려면 Node 20 이상과 KaTeX가 필요합니다.
 렌더 QA, 스크린샷, PDF 출력에는 Python 3.11 이상, Playwright, Chromium이 필요합니다.
 
 ```bash
@@ -249,8 +252,8 @@ python3 scripts/qa.py 문서_제목.html --pdf --shot shots/
 문체 검사와 저장소 회귀 검사는 다음 명령으로 실행할 수 있습니다.
 
 ```bash
-python3 plugins/korean-report/skills/korean-report-style/assets/lint.py 초안.md
-python3 plugins/korean-report/skills/korean-report-style/assets/lint.py 초안.md --fix
+python3 plugins/korean-report/skills/uno-report-style/assets/lint.py 초안.md
+python3 plugins/korean-report/skills/uno-report-style/assets/lint.py 초안.md --fix
 npm test
 ```
 
@@ -259,10 +262,10 @@ npm test
 ```text
 plugins/korean-report/
   skills/
-    korean-report-doc/
+    uno-report-doc/
       assets/                 template, CSS, figures.py, mathbuild.js, qa.py
       references/             design·figure 규칙
-    korean-report-style/
+    uno-report-style/
       assets/lint.py          문체 검사기
       references/             치환 규칙·software handoff heuristic
 .claude-plugin/               Claude Code·Codex marketplace 선언

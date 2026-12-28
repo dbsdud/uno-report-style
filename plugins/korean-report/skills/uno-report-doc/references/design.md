@@ -87,7 +87,7 @@ a 4px grid, tracking tightening monotonically with size. Print overrides the sam
 | Role | Step |
 |---|---|
 | Hero (deck) | `--t9` |
-| h1 (paper) · metric value | `--t8` |
+| h1 (paper) | `--t8` |
 | h2 — deck · paper | `--t6` · `--t4` |
 | h3 | `--t3` |
 | Lead | `--t2` |
@@ -306,25 +306,14 @@ metaphors, and translating them costs precision. So `킬러 디펙트가 다이�
 the expository register of the surrounding prose. This applies to figure labels and table
 cells as well as body text.
 
-### 4.4 Metric cards
+### 4.4 No cards
 
-For headline numbers. Two per row, never three.
+Never lay content out as cards: no metric tiles, no bordered or rounded boxes in a grid,
+no icon-title-blurb blocks. Headline numbers go in a table with `항목 · 이전 · 현재 · 상태`
+columns; parallel items go in a list or a table. An absent measurement is a table row with
+the `미측정` badge — missing data is data. `qa.py` fails the build when it finds a card.
 
-```css
-.metric{ border:1px solid var(--rule); border-radius:var(--r-lg); padding:var(--s-6) }
-.metric .mlabel{ font-size:14px; color:var(--ink-3) }
-.metric .mval  { font-size:clamp(30px,3.6vw,42px); font-weight:600;
-                 letter-spacing:-.02em; line-height:1.05 }
-.metric .mnote { font-size:14px; color:var(--ink-3) }
-.metric.gap    { background:var(--surface-3); border-style:dashed }
-.metric.gap .mval{ color:var(--ink-3) }
-```
-
-`.metric.gap` — dashed border, muted value — states an **absent** measurement with the
-same visual weight as a present one. Missing data is data.
-
-Place any caveat that qualifies the numbers **immediately below the cards**, not in a
-later section. A reader who screenshots the cards must capture the caveat too.
+Callouts (§4.3) are the only boxes allowed, at most one per section.
 
 ### 4.5 Lists
 

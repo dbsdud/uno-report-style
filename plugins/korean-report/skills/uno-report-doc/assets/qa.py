@@ -79,7 +79,7 @@ CHECK_JS = """() => {
     tiles: document.querySelectorAll('section.tile').length,
     badges: document.querySelectorAll('.bdg').length,
     gantt: document.querySelectorAll('.gantt').length,
-    metrics: document.querySelectorAll('.metric').length,
+    cards: document.querySelectorAll('[class*="card" i], .metric').length,
     // 스타일이 실제로 걸렸는지 — 토큰이 비어 있으면 CSS 삽입이 실패한 것이다
     accent: getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(),
     bodyFont: getComputedStyle(document.body).fontFamily,
@@ -179,6 +179,8 @@ def run(target: pathlib.Path, pdf: pathlib.Path | None, shot: pathlib.Path | Non
             fails.append(f"--accent token 이 걸리지 않았다 (값: {r['accent'] or '없음'}) — CSS 삽입 실패")
         if "Pretendard" not in r["bodyFont"]:
             fails.append(f"body 폰트 스택에 Pretendard가 없다 — {r['bodyFont']}")
+        if r["cards"]:
+            fails.append(f"카드형 배치 {r['cards']}개 — 표나 목록으로 바꾼다 (design.md §4.4)")
         if r["svgClipped"]:
             fails.append(f"viewBox 밖으로 나간 도해 — {r['svgClipped']}")
         if r["darkEmbeds"]:
@@ -189,7 +191,7 @@ def run(target: pathlib.Path, pdf: pathlib.Path | None, shot: pathlib.Path | Non
             fails.append(f"캡션 없는 도해가 있다 — svg {r['figs']} · figcap {r['figcaps']}")
 
         notes.append(f"모드 {mode} · 수식 {r['katex']} · 도해 {r['figs']} · 캡션 {r['figcaps']} · "
-                     f"배지 {r['badges']} · 간트 {r['gantt']} · 메트릭 {r['metrics']} · 타일 {r['tiles']}")
+                     f"배지 {r['badges']} · 간트 {r['gantt']} · 타일 {r['tiles']}")
 
         # deck은 인쇄 레이아웃에서 타일이 한 쪽을 넘지 않아야 한다.
         if landscape:

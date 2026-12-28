@@ -1,6 +1,6 @@
 // korean-report-skills — OpenCode plugin.
 //
-// Registers the two skills (korean-report-doc, korean-report-style) so they load
+// Registers the two skills (uno-report-doc, uno-report-style) so they load
 // when this package is added to opencode.json:
 //   { "plugin": ["korean-report-skills"] }
 //

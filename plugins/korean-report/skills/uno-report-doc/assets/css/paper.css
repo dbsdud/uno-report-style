@@ -49,7 +49,7 @@ footer.eod{max-width:var(--w);margin:var(--s-9) auto 0;padding-top:var(--s-5);
  h2,h3,h4{break-after:avoid}
  p,li{orphans:3;widows:3}
  table,pre,.note,.warn,.finding,.claim,.quote-box,.rsn,blockquote,
- .katex-display,svg,.figcap,.metric,.gantt{break-inside:avoid}
+ .katex-display,svg,.figcap,.gantt{break-inside:avoid}
  svg{break-after:avoid}
  table{margin:14px 0 6px} td{padding:6px 5px} th{padding:0 5px 5px}
  .scroll,.scroll.wide{overflow:visible;margin:14px 0 6px;padding:0}

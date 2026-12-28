@@ -66,9 +66,9 @@ jobs:
         run: |
           python examples/build_example.py
           for m in paper deck; do
-            node plugins/korean-report/skills/korean-report-doc/assets/mathbuild.js \
+            node plugins/korean-report/skills/uno-report-doc/assets/mathbuild.js \
               "dist/example_${m}_raw.html" "dist/example_${m}.html" \
-              --assets plugins/korean-report/skills/korean-report-doc/assets
+              --assets plugins/korean-report/skills/uno-report-doc/assets
           done
           python scripts/qa.py dist/example_paper.html dist/example_deck.html --pdf --shot dist/shots
 
@@ -77,9 +77,9 @@ jobs:
         run: |
           python examples/build_styleguide.py
           for m in paper deck; do
-            node plugins/korean-report/skills/korean-report-doc/assets/mathbuild.js \
+            node plugins/korean-report/skills/uno-report-doc/assets/mathbuild.js \
               "dist/styleguide_${m}_raw.html" "dist/styleguide_${m}.html" \
-              --assets plugins/korean-report/skills/korean-report-doc/assets
+              --assets plugins/korean-report/skills/uno-report-doc/assets
           done
           python scripts/qa.py dist/styleguide_paper.html dist/styleguide_deck.html --pdf --shot dist/shots
 
@@ -87,9 +87,9 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           python examples/build_before_after.py
-          node plugins/korean-report/skills/korean-report-doc/assets/mathbuild.js \
+          node plugins/korean-report/skills/uno-report-doc/assets/mathbuild.js \
             dist/ba_after_raw.html dist/ba_after.html \
-            --assets plugins/korean-report/skills/korean-report-doc/assets
+            --assets plugins/korean-report/skills/uno-report-doc/assets
           python scripts/qa.py dist/ba_after.html
 
       # README 이미지는 이 러너(우분투)에서 찍은 것이 기준이다. 글꼴 렌더가 OS 마다

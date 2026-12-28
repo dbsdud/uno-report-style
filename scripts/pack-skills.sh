@@ -8,7 +8,7 @@
 # 폴더가 한 겹 더 들어가면 인식되지 않으므로 반드시 skills/ 안에서 압축한다.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-SKILLS=(korean-report-doc korean-report-style)
+SKILLS=(uno-report-doc uno-report-style)
 OUT="$ROOT/dist"
 MODE="${1:-pack}"
 

@@ -16,7 +16,7 @@ import pathlib
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-ASSETS = ROOT / "plugins" / "korean-report" / "skills" / "korean-report-doc" / "assets"
+ASSETS = ROOT / "plugins" / "korean-report" / "skills" / "uno-report-doc" / "assets"
 sys.path.insert(0, str(ASSETS))
 sys.path.insert(0, str(ROOT / "scripts"))
 
@@ -26,7 +26,6 @@ from figures import (  # noqa: E402
     BADGE_MEAS,
     BADGE_NO,
     BADGE_NONE,
-    fig_cards,
     fig_compare,
     fig_flow,
     fig_gantt,
@@ -115,15 +114,11 @@ def components():
 <div class="warn"><p>warn — 주의가 필요한 전제.</p></div>
 <div class="finding"><p>finding — 이 문서의 주장.</p><p class="cav">cav — 그 주장의 한계.</p></div>
 <div class="claim">claim — 한 문장 요지.</div>
-<div class="metrics"><div class="metric"><div class="mlabel">계측 시간</div><div class="mval">590초</div>
-<div class="mnote">웨이퍼당 · 실측</div></div>
-<div class="metric gap"><div class="mlabel">오버레이</div><div class="mval">—</div>
-<div class="mnote">미측정</div></div></div>
 <ul class="plain"><li>plain 목록 항목</li><li>두 번째 항목</li></ul>
 <ol class="concl"><li>결론 목록 항목</li><li>두 번째 결론</li></ol>
 <blockquote>blockquote — 인용한 원문.</blockquote>
 <div class="quote-box"><p>quote-box — 강조 인용.</p></div>
-<div class="rsn"><div class="rsn-no">근거 1</div><p>rsn — 근거 카드.</p></div>
+<div class="rsn"><div class="rsn-no">근거 1</div><p>rsn — 근거 서술.</p></div>
 <pre><span class="c"># code block</span>
 retryLimit = 3</pre>
 <p class="srcline">출처 — A사 계측 기록(가상) · 2026-08-31</p>'''
@@ -134,7 +129,6 @@ def figure_set():
         fig_timeline([("2026-08-10", "08-10", "계측 규격 초안", True),
                       ("2026-10-22", "10-22", "인증 시험", False)],
                      "2026-08-01", "2026-11-01", note="남은 82일"),
-        fig_cards([(1, "검사–빈닝 연결", "판정 기준 정정"), (2, "양산 조건 벤치", "수율 재측정")]),
         fig_flow([("검사", "결함 좌표"), ("빈닝", "판정"), ("분석", "수율")], highlight=1),
         fig_numberline([("개선 후", 590.0), ("개선 전", 900.0)], 0, 1000),
         fig_compare([("계측 시간", 590, 900, "590초", "900초")], 1000),
@@ -181,7 +175,7 @@ def breaks_section():
 def paper():
     parts = [
         '<header class="paper-head"><p class="eyebrow">styleguide · paper</p>'
-        '<h1>korean-report-doc styleguide</h1>'
+        '<h1>uno-report-doc styleguide</h1>'
         '<p class="subtitle">token · component · 도해 · typesetting 검사</p>'
         '<div class="byline"><span>가상 사례 A사</span><span>2026-09-19</span></div></header>',
         section("tokens-color", 1, "색 token 과 대비", color_section()),
@@ -212,9 +206,7 @@ def deck_components():
 {table}
 <div class="finding"><p>finding — 이 문서의 주장. <mark>강조</mark> · <code>retryLimit</code></p>
 <p class="cav">cav — 한계.</p></div>
-<div class="metrics"><div class="metric"><div class="mlabel">계측 시간</div>
-<div class="mval">590초</div></div>
-<div class="metric gap"><div class="mlabel">오버레이</div><div class="mval">—</div></div></div>'''
+'''
 
 
 def deck():
@@ -223,7 +215,7 @@ def deck():
     cover = ('<section class="tile black cover" data-sg="cover"><div class="wrap">'
              '<h1 class="hero">styleguide · deck</h1><div class="rule"></div>'
              '<div class="meta">가상 사례 A사<br>2026-09-19</div></div></section>')
-    cards = fig_cards([(1, "검사–빈닝 연결", "판정 기준 정정"), (2, "양산 조건 벤치", "수율 재측정")])
+    flow = fig_flow([("검사", "결함 좌표"), ("빈닝", "판정"), ("분석", "수율")])
     compare = fig_compare([("계측 시간", 590, 900, "590초", "900초")], 1000)
     return "\n".join([
         cover,
@@ -235,7 +227,7 @@ def deck():
         tile("parch", "comp-parch", 3, "component — parch", deck_components()),
         tile("dark", "comp-dark", 4, "component — dark", deck_components()),
         tile("light", "comp-light", 5, "component — light", deck_components()),
-        tile("parch", "fig-parch", 6, "도해 — parch", cards + figcap(1, "도해 견본")),
+        tile("parch", "fig-parch", 6, "도해 — parch", flow + figcap(1, "도해 견본")),
         tile("dark", "fig-dark", 7, "도해 — dark", compare + figcap(2, "도해 견본")),
     ])
 

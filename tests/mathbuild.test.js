@@ -14,7 +14,7 @@ const os = require('node:os');
 const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..');
-const ASSETS = path.join(ROOT, 'plugins', 'korean-report', 'skills', 'korean-report-doc', 'assets');
+const ASSETS = path.join(ROOT, 'plugins', 'korean-report', 'skills', 'uno-report-doc', 'assets');
 const BUILD = path.join(ASSETS, 'mathbuild.js');
 
 let tmpSeq = 0;
@@ -53,7 +53,7 @@ function build(body, { mode = 'paper', title = 'T', args = [], raw = null } = {}
  */
 function standaloneBuild(body, { withKatex = true } = {}) {
   const d = tmpdir();
-  const copiedAssets = path.join(d, 'korean-report-doc', 'assets');
+  const copiedAssets = path.join(d, 'uno-report-doc', 'assets');
   const project = path.join(d, 'work');
   fs.cpSync(ASSETS, copiedAssets, { recursive: true });
   fs.mkdirSync(project, { recursive: true });

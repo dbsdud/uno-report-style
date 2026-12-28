@@ -168,57 +168,6 @@ def fig_gantt(tasks, start, end, markers=None, title=""):
             f'<div class="gaxis">{months}</div></div>')
 
 
-# ══════════════════════════════════════════════════ 3. 카드 그리드
-def fig_cards(items, title="", sub="", cols=3):
-    """
-    items : [(번호, 제목, 설명)] — 설명은 "\\n" 으로 줄을 나눈다
-
-    헤더는 전부 같은 색이고 번호로만 구분한다.
-    항목마다 색을 다르게 하면 색이 의미를 갖는 것처럼 읽힌다.
-    """
-    if cols < 1:
-        raise ValueError("cols 는 1 이상이어야 한다")
-    W, H, GX, GY, R, HH = 280, 132, 20, 18, 10, 30
-    PADX = 30
-    top = 0
-    head_svg = ""
-    if title:
-        head_svg += (f'<text class="fi-ink" x="{PADX}" y="18" font-size="13" '
-                     f'font-weight="600">{esc(title)}</text>')
-        top = 30
-    if sub:
-        head_svg += f'<text class="fi-ink48" x="{PADX}" y="{top+8}" font-size="11.5">{esc(sub)}</text>'
-        top += 20
-
-    out = ""
-    for i, (n, t, d) in enumerate(items):
-        n, t = esc(n), esc(t)
-        r, c = divmod(i, cols)
-        x = PADX + c * (W + GX)
-        y = top + r * (H + GY)          # 아래로 증가 — 행이 위에서 아래로 쌓인다
-        out += (f'<rect class="fi-canvas st-line" x="{x}" y="{y}" width="{W}" height="{H}" '
-                f'rx="{R}" stroke-width="1"/>')
-        # 헤더 바 — 카드 위쪽, 상단 모서리만 둥글게
-        out += (f'<path class="fi-ink" d="M{x},{y+HH} L{x},{y+R} A{R},{R} 0 0 1 {x+R},{y} '
-                f'L{x+W-R},{y} A{R},{R} 0 0 1 {x+W},{y+R} L{x+W},{y+HH} Z"/>')
-        for tx, txt in ((x + 16, n), (x + 40, t)):
-            out += (f'<text class="fi-oncard" x="{tx}" y="{y+HH/2}" font-size="12.5" '
-                    f'font-weight="600" dominant-baseline="central">{txt}</text>')
-        # 설명은 헤더 아래 본문 영역의 수직 중앙에 놓는다
-        lines = [esc(x) for x in str(d).split("\n")]
-        cy = y + HH + (H - HH) / 2
-        for j, line in enumerate(lines):
-            ly = cy - (len(lines) - 1) * 19 / 2 + j * 19
-            out += (f'<text class="fi-ink" x="{x+W/2}" y="{ly:.1f}" font-size="11.5" '
-                    f'text-anchor="middle" dominant-baseline="central">{line}</text>')
-
-    rows = (len(items) + cols - 1) // cols
-    VW = PADX * 2 + cols * W + (cols - 1) * GX
-    VH = top + rows * H + max(rows - 1, 0) * GY + 12
-    return (f'<svg viewBox="0 0 {VW} {VH}" class="fig" role="img" aria-label="{esc(title)}">'
-            f'<g font-family="{FONT}">{head_svg}{out}</g></svg>')
-
-
 # ══════════════════════════════════════════════════ 4. 플로우
 def fig_flow(steps, title="", note="", highlight=None):
     """steps : [(제목, 설명)] · highlight : 강조할 인덱스"""

@@ -94,7 +94,7 @@ MIN_LEN = 2
 MIN_SPLIT_LEN = 3
 SCOPES = frozenset(("all", "prose", "heading", "table", "html"))
 MATCHERS = frozenset(("literal", "regex"))
-TIERS = ("고침", "검토", "제목", "의심", "형태", "서식", "메타", "표기")
+TIERS = ("고침", "검토", "제목", "의심", "형태", "서식", "메타", "표기", "개조식")
 FORMATS = ("text", "json", "github", "sarif")
 
 
@@ -439,7 +439,7 @@ def _matches(rule: dict, line: str):
 
 def lint(text: str, name: str = "-", rules=None, html: bool = False,
          all_stems: bool = False, heuristic: bool = False,
-         use_morph: bool = True) -> list[Finding]:
+         use_morph: bool = True, outline: bool = False) -> list[Finding]:
     rules = load_rules() if rules is None else rules
     out = []
 
@@ -467,6 +467,8 @@ def lint(text: str, name: str = "-", rules=None, html: bool = False,
     out += _heading_echo_findings(name, segments)
     if heuristic:      # 임계값이 잠정값이므로 기본 검사에 넣지 않는다
         out += _density_findings(name, text, html, load_density())
+    if outline and not html:      # 목록 구분은 Markdown 원고에서만 할 수 있다
+        out += _outline_findings(name, segments)
     if use_morph:
         out += _morph_findings(text, name, html, all_stems)
     out = _dedupe(out)
@@ -612,6 +614,52 @@ def _flush_label_run(name, run) -> list[Finding]:
         f"라벨 목록 {len(run)}항 중 {echoed}항이 라벨을 되풀이한다",
         "문장으로 펴거나 표로 옮긴다", raw.strip()[:80], "KRS-F-LABEL",
     )]
+
+
+OUTLINE_END = re.compile(r"[가-힣](?:다|요|까)[.?!]?$")
+OUTLINE_SENTENCE = re.compile(r"(?:다|요|까)[.?!](?=\s|$)")
+OUTLINE_MAX = 2          # 한 문단에 허용하는 서술 문장 수
+
+
+def _outline_findings(name, segments) -> list[Finding]:
+    """개조식 검사(SKILL.md §1.0). 문장으로 끝나는 목록 항목과 긴 서술 문단을 낸다.
+
+    목록 항목이 여러 줄로 이어지면 마지막 줄의 종결만 본다.
+    """
+    out: list[Finding] = []
+    block: list[tuple[int, str]] = []
+    in_list = False
+
+    def flush():
+        if not block:
+            return
+        no, last = block[-1]
+        if in_list:
+            if OUTLINE_END.search(last):
+                out.append(Finding(name, no, 1, "개조식", "§1.0 본문은 개조식", last[-20:],
+                                   "명사형이나 ~함·~됨으로 종결한다", last[:80],
+                                   "KRS-O-ITEM", "outline-item"))
+        else:
+            count = sum(len(OUTLINE_SENTENCE.findall(s)) for _, s in block)
+            if count > OUTLINE_MAX:
+                first, head = block[0]
+                out.append(Finding(name, first, 1, "개조식", "§1.0 본문은 개조식",
+                                   f"서술 문장 {count}개", "목록이나 표로 구성한다", head[:80],
+                                   "KRS-O-PARA", "outline-paragraph"))
+        block.clear()
+
+    prev = 0
+    for no, context, line in segments:
+        text = line.strip()
+        starts_item = bool(LIST_ITEM.match(line))
+        if context != "prose" or not text or no != prev + 1 or starts_item:
+            flush()
+            in_list = starts_item if context == "prose" and text else False
+        if context == "prose" and text:
+            block.append((no, text))
+        prev = no
+    flush()
+    return out
 
 
 def _heading_echo_findings(name, segments) -> list[Finding]:
@@ -834,7 +882,7 @@ def sarif_payload(found: list[Finding], skipped: tuple = ()) -> dict:
         "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
         "version": "2.1.0",
         "runs": [{
-            "tool": {"driver": {"name": "korean-report-style", "rules": rules}},
+            "tool": {"driver": {"name": "uno-report-style", "rules": rules}},
             "results": results,
             "invocations": [{
                 "executionSuccessful": not skipped,
@@ -878,6 +926,8 @@ def main(argv=None) -> int:
     ap.add_argument("--fix", action="store_true", help="고침 tier를 파일에 직접 적용")
     ap.add_argument("--loanwords", choices=LOANWORD_POLICIES,
                     help="외래어 표기 정책. 지정하지 않으면 .krstyle.toml, 그것도 없으면 keep")
+    ap.add_argument("--outline", action="store_true",
+                    help="개조식 검사 포함. 문장으로 끝나는 목록 항목과 세 문장 이상의 문단을 보고한다")
     ap.add_argument("--no-morph", action="store_true",
                     help="형태소 검사를 의도적으로 생략한다. 생략을 결과에 미수행으로 기록하지 않는다")
     args = ap.parse_args(argv)
@@ -918,7 +968,7 @@ def main(argv=None) -> int:
                 fixed_paths.append((str(path), count))
 
         found += lint(text, str(path), rules, html, args.all_stems, include_heuristics,
-                      use_morph=not args.no_morph)
+                      use_morph=not args.no_morph, outline=args.outline)
 
     if args.tier:
         found = [f for f in found if f.tier in args.tier]

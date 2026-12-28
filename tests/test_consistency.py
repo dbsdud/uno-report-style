@@ -35,7 +35,6 @@ def emitted_classes() -> set[str]:
         F.fig_gantt([("t", "2026-08-01", "2026-08-20", k) for k in ("done", "plan", "wbs", "key")],
                     "2026-08-01", "2026-11-01",
                     markers=[("2026-09-01", "m", k) for k in ("meet", "gate", "pilot")]),
-        F.fig_cards([(i, f"t{i}", "x\ny") for i in range(1, 5)], title="T", sub="S"),
         F.fig_flow([("a", "1"), ("b", "2")], highlight=0),
         F.fig_numberline([("p", 1.0), ("q", 2.0)], 0, 3, marker=(1.5, "m")),
         F.fig_compare([("r", 3, 8, "3", "8")], 10, title="T", sub="S", note="N"),
@@ -61,7 +60,6 @@ def test_figures_emitted_classes_are_all_defined_in_css():
 
 @pytest.mark.parametrize("cls", [
     # design.md 가 규정하는 컴포넌트. 문서에 있으면 CSS 에도 있어야 한다.
-    "metric", "mlabel", "mval", "mnote",      # §4.4 메트릭 카드
     "note", "warn", "finding", "claim", "cav",  # §4.3 콜아웃
     "bdg", "meas", "impl", "none", "no",      # §4.1 상태 배지
     "figcap", "fig", "narrow",                # §5.4 캡션
@@ -149,7 +147,7 @@ def test_builder_guards_against_legacy_markers():
 
 # 실재해서는 안 되는 이름들. 검사에서 뺀다.
 ILLUSTRATIVE = {
-    "korean-report-doc/korean-report-doc/SKILL.md",  # INSTALL.md 의 "이렇게 하면 인식 안 됨" 예시
+    "uno-report-doc/uno-report-doc/SKILL.md",  # INSTALL.md 의 "이렇게 하면 인식 안 됨" 예시
     "DOCUMENT.md",                                   # CHANGELOG 가 기록한, 애초에 없던 참조 대상
     # 1.10.0 이 기록한 당시 이름. 전후 대비 세 장까지 맡으며 build-shots.py 로 바뀌었다.
     # 이력은 무엇이 있었는지를 적는 자리이므로 소급해 고치지 않는다.
@@ -171,7 +169,7 @@ def test_referenced_files_exist():
              ROOT / "tests", ROOT / "examples"]
     missing = []
     for p in all_markdown():
-        if "design" in p.parts:
+        if "design" in p.parts or p.name == "CHANGELOG.md":   # 기록은 포크 이전 이름을 쓴다
             continue
         for tok in re.findall(r"`([^`\s]+)`", read(p)):
             if not tok.endswith(exts) or tok.startswith(("http", "-", "/", "~")):

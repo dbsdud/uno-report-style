@@ -24,7 +24,7 @@ for _s in (sys.stdout, sys.stderr):
         pass
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-ASSETS = ROOT / "plugins" / "korean-report" / "skills" / "korean-report-doc" / "assets"
+ASSETS = ROOT / "plugins" / "korean-report" / "skills" / "uno-report-doc" / "assets"
 
 PAPER_BODY = '''<header class="paper-head">
 <p class="eyebrow">기술보고 · {date}</p>
@@ -209,7 +209,7 @@ def main() -> int:
     print(f"  python {out} --font 다른글꼴.woff2   # 동봉 Pretendard 교체")
     print()
     print("`# 여기부터 고쳐 쓴다` 구간의 도해·표·본문을 바꾸면 된다.")
-    print("도해 7종은 references/figures.md, 문체 규약은 korean-report-style 참조.")
+    print("도해 7종은 references/figures.md, 문체 규약은 uno-report-style 참조.")
     return 0
 
 

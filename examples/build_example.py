@@ -15,7 +15,7 @@ import pathlib
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-ASSETS = ROOT / "plugins" / "korean-report" / "skills" / "korean-report-doc" / "assets"
+ASSETS = ROOT / "plugins" / "korean-report" / "skills" / "uno-report-doc" / "assets"
 sys.path.insert(0, str(ASSETS))
 
 from figures import (  # noqa: E402
@@ -23,7 +23,6 @@ from figures import (  # noqa: E402
     BADGE_MEAS,
     BADGE_NONE,
     esc,
-    fig_cards,
     fig_compare,
     fig_flow,
     fig_gantt,
@@ -75,12 +74,12 @@ GANTT = fig_gantt(
     start="2026-08-01", end="2026-11-01",
     markers=[("2026-08-31", "품질보고", "gate"), ("2026-10-15", "목표", "pilot")])
 
-CARDS = fig_cards(
-    items=[(1, "검사–빈닝 연결", "판정 기준 정정\n계측 900 → 590초"),
-           (2, "양산 조건 벤치", "양산 구성 기준으로\n수율 재측정 체계 확립"),
-           (3, "인라인 데이터 편입", "계측값을 수율 분석\n체인에 연결"),
-           (4, "장비 매칭 경로", "매칭 검증 복구\n재현 감시 재개")],
-    title="구조적 개선 네 가지", sub="각 항목은 측정 가능한 결과를 동반한다", cols=3)
+IMPROVE_TBL = tbl(
+    ["번호", "개선 항목", "조치", "결과"],
+    [[1, "검사–빈닝 연결", "판정 기준 정정", "계측 900 → 590초"],
+     [2, "양산 조건 벤치", "양산 구성 기준 재측정", "측정 체계 확립"],
+     [3, "인라인 데이터 편입", "계측값을 수율 분석에 연결", "분석 체인 편입"],
+     [4, "장비 매칭 경로", "매칭 검증 복구", "재현 감시 재개"]])
 
 FLOW = fig_flow(
     steps=[("검사", "결함 검출"), ("빈닝", "킬러 · 뉴슨스 판정"),
@@ -148,12 +147,6 @@ def build(mode: str) -> pathlib.Path:
 
 <section id="s1"><h2><span class="sn">1</span>일정 시사점</h2>
 %s%s
-<div class="metrics">
-<div class="metric"><div class="mlabel">웨이퍼당 계측 시간</div><div class="mval">590초</div>
-<div class="mnote">이전 약 900초</div></div>
-<div class="metric gap"><div class="mlabel">양산 로트 오버레이</div><div class="mval">미계측</div>
-<div class="mnote">계측 보강 후 산출</div></div>
-</div>
 <p class="figcap">기준 변경 고지 — 수율 수치는 양산 조건 기준이며 이전 공유분과 산출 기준이 다르다.</p>
 %s%s
 </section>
@@ -191,16 +184,16 @@ def build(mode: str) -> pathlib.Path:
             BADGE_MEAS, BADGE_IMPL, BADGE_NONE,
             TIMELINE, figcap(1, "8월~10월 마일스톤 배치"),
             GANTT, figcap(2, "준비 단계의 선행 관계"),
-            CARDS, figcap(3, "구조적 개선 네 가지 (개념도)"),
-            FLOW, figcap(4, "인라인 데이터의 수율 분석 체인 편입"),
+            IMPROVE_TBL, tblcap(1, "구조적 개선 네 가지"),
+            FLOW, figcap(3, "인라인 데이터의 수율 분석 체인 편입"),
             I("D_0"), I("A"), I("Y"),
             D(r"Y = \underbrace{e^{-D_0 A}}_{\text{포아송 모형}}"),
             I(r"\alpha"), I(r"\alpha"),
             D(r"Y = \left(1 + \frac{D_0 A}{\alpha}\right)^{-\alpha}"),
-            NUMLINE, figcap(5, "구역별 CD 편차와 고객 규격 상한"),
-            SCATTER, figcap(6, "예측 대 실측 — 항등선 대비 배수"),
-            STATUS_TBL, tblcap(1, "항목별 상태 표기"),
-            WIDE_TBL, tblcap(2, "구역별 계측 요약"))
+            NUMLINE, figcap(4, "구역별 CD 편차와 고객 규격 상한"),
+            SCATTER, figcap(5, "예측 대 실측 — 항등선 대비 배수"),
+            STATUS_TBL, tblcap(2, "항목별 상태 표기"),
+            WIDE_TBL, tblcap(3, "구역별 계측 요약"))
     else:
         body = sub('''<section class="tile black cover"><div class="wrap">
 <h1 class="hero">인라인 계측 체계 확립과<br>수율 개선</h1>
@@ -241,11 +234,11 @@ def build(mode: str) -> pathlib.Path:
 <li>양산 로트 오버레이 산출 방법 합의</li></ol>
 </div></section>''',
             TIMELINE, figcap(1, "8월~10월 마일스톤 배치"),
-            CARDS, figcap(2, "구조적 개선 네 가지 (개념도)"),
-            COMPARE, figcap(3, "개선 전후 대비"),
+            IMPROVE_TBL, tblcap(1, "구조적 개선 네 가지"),
+            COMPARE, figcap(2, "개선 전후 대비"),
             I("D_0"), I("A"), I("Y"),
             D(r"Y = \left(1 + \frac{D_0 A}{\alpha}\right)^{-\alpha}"),
-            STATUS_TBL, tblcap(1, "항목별 상태 표기"))
+            STATUS_TBL, tblcap(2, "항목별 상태 표기"))
 
     tpl = (ASSETS / f"{mode}_template.html").read_text(encoding="utf-8")
     html = tpl.replace("__BODY__", body).replace("__TITLE__", TITLE)

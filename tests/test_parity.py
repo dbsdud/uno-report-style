@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-국문 · 영문 대응 검사기(`korean-report-style/assets/parity.py`) 자체의 검사.
+국문 · 영문 대응 검사기(`uno-report-style/assets/parity.py`) 자체의 검사.
 
 원문과 번역본을 편집할 때마다 두 파일의 수치 집합을 손으로 대조하여 누락과 오기를
 실제로 찾았다. 그 절차를 기계로 옮긴 것이므로 **번역이 바꾸는 표기는 같게 읽고,

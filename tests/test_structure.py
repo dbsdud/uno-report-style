@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-번호 · 참조 정합성 검사기(`korean-report-style/assets/structure.py`) 자체의 검사.
+번호 · 참조 정합성 검사기(`uno-report-style/assets/structure.py`) 자체의 검사.
 
 이 검사기는 다른 문서를 가리키는 참조를 잡는 순간 쓸모가 없어진다. 실제 편집 세션에서
 걸렸던 두 형태 — 백틱 경로 뒤의 절 번호, 「열람 범위」 줄의 논문 절 번호 — 를 고정하고,

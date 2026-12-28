@@ -1,6 +1,6 @@
 ---
-name: korean-report-doc
-description: Create Korean technical and business document artifacts as self-contained HTML and optional PDF — progress reports, technical reports, research notes, meeting decks, benchmark write-ups, intermediate reports, and proposals. Use only when the user requests a document artifact rather than an explanation or chat answer, including requests for a 보고서 · 진행현황 · 기술보고 · 연구노트 · 협의 자료 · 중간보고 · 제안서 · HTML · PDF. A review (검수 · 점검) of existing Markdown keeps the Markdown — run the checks and report; typeset only when HTML or PDF is requested. Provides paper and deck templates, SVG figure builders, build-time KaTeX, a bundled Pretendard body font, and browser render QA. Pair with korean-report-style for prose, framing, accuracy, and edit consistency.
+name: uno-report-doc
+description: Create Korean technical and business document artifacts as self-contained HTML and optional PDF — progress reports, technical reports, research notes, meeting decks, benchmark write-ups, intermediate reports, and proposals. Use only when the user requests a document artifact rather than an explanation or chat answer, including requests for a 보고서 · 진행현황 · 기술보고 · 연구노트 · 협의 자료 · 중간보고 · 제안서 · HTML · PDF. A review (검수 · 점검) of existing Markdown keeps the Markdown — run the checks and report; typeset only when HTML or PDF is requested. Provides paper and deck templates, SVG figure builders, build-time KaTeX, a bundled Pretendard body font, and browser render QA. Pair with uno-report-style for prose, framing, accuracy, and edit consistency.
 ---
 
 # 한국어 기술 문서 제작
@@ -12,7 +12,7 @@ description: Create Korean technical and business document artifacts as self-con
 - HTML은 실행 시점에 외부 자원을 요청하지 않는다.
 - 본문 글꼴은 동봉한 Pretendard 공식 subset 을 기본으로 내장한다. `--font`는 교체할 때만 쓴다.
 
-문장 규약은 `korean-report-style` 스킬이 담당한다. 이 스킬의 범위는 **제작**에 한정한다.
+문장 규약은 `uno-report-style` 스킬이 담당한다. 이 스킬의 범위는 **제작**에 한정한다.
 
 ---
 
@@ -45,7 +45,7 @@ description: Create Korean technical and business document artifacts as self-con
 HTML·PDF 산출물 요청이 아니다. 원본 `.md` 를 유지하고, HTML·PDF 를 명시적으로 요청받은
 경우에만 typesetting 을 수행한다. 검수에서는 Markdown 에 적용되는 검사만 수행하고 결과를 보고한다.
 
-- `korean-report-style` 의 `lint.py` — 문체 · 서식
+- `uno-report-style` 의 `lint.py` — 문체 · 서식
 - §4.1 의 **번호** 항목 — 그림 · 표 · 절 번호의 연속성과 본문 참조의 실재
 
 수정을 요청받으면 `.md` 원본에 반영한다. 렌더 QA(§4)는 HTML 산출물이 있을 때만 해당한다.
@@ -57,6 +57,13 @@ HTML·PDF 산출물 요청이 아니다. 원본 `.md` 를 유지하고, HTML·PD
 - 렌더 QA, 스크린샷, PDF 출력에는 Python 3.11 이상, Playwright, Chromium이 필요하다.
   Chromium 이 없으면 `qa.py` 가 설치 명령을 한 줄로 알리고 exit 2 로 종료한다.
 - 본문 글꼴은 `assets/fonts/`에 동봉되어 있다. 다른 글꼴을 쓰려면 사용 권한이 있는 WOFF2 파일을 준비한다.
+
+### 1.3 본문 구성
+
+- **카드형 배치 금지** — 지표 타일, 테두리 상자 격자, 아이콘·제목·설명 묶음을 만들지 않는다.
+  핵심 수치는 표, 병렬 항목은 목록이나 표로 구성한다. `qa.py` 가 카드를 발견하면 실패한다.
+- **개조식 본문** — 문장 규약은 `uno-report-style` §1.0을 따른다.
+- **강조 상자** — callout은 한 절에 하나까지만 쓴다.
 
 ---
 
@@ -169,7 +176,7 @@ with sync_playwright() as p:
 **모든 도해는 인라인 SVG 다.** matplotlib PNG 를 만들지 않는다.
 확대해도 선명하고, 토큰을 상속하고, 텍스트가 검색되고, 파일 크기가 증가하지 않는다.
 
-`assets/figures.py` 에 7종이 준비되어 있다 — 타임라인 · 간트 · 카드그리드 ·
+`assets/figures.py` 에 6종이 준비되어 있다 — 타임라인 · 간트 ·
 플로우 · 수직선 · 대비막대 · 산점. 좌표는 Python 에서 계산해 SVG 에 리터럴로 박는다.
 브라우저 JS 로 계산하면 PDF 출력 시 동일하게 실행되지 않는다.
 
@@ -257,7 +264,7 @@ viewBox 밖으로 나간 도해, 캡션 없는 도해를 검사하고 실패하�
 
 ## 6. 판단이 필요한 지점
 
-- **한계 서술 삭제** — `../korean-report-style/SKILL.md` §1.6·§7에 따라 포함 여부를 판단한다.
+- **한계 서술 삭제** — `../uno-report-style/SKILL.md` §1.6·§7에 따라 포함 여부를 판단한다.
   삭제 후 남는 주장이 검증 범위를 초과하는 경우에는 조건을 함께 명시하거나 주장을 한정한다.
 - **정정 고지** — 이전 공유 수치와 산출 기준이 달라졌다면, 톤을 낮추더라도 사실은 남긴다.
 - **분석과 document layout의 경계** — 데이터에서 관계를 찾아내는 것은 이 스킬의 범위 밖이지만,

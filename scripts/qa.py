@@ -5,7 +5,7 @@ import pathlib
 import sys
 
 _ROOT = pathlib.Path(__file__).resolve().parent.parent
-_IMPL = _ROOT / "plugins" / "korean-report" / "skills" / "korean-report-doc" / "assets" / "qa.py"
+_IMPL = _ROOT / "plugins" / "korean-report" / "skills" / "uno-report-doc" / "assets" / "qa.py"
 _SPEC = importlib.util.spec_from_file_location("_korean_report_qa", _IMPL)
 if _SPEC is None or _SPEC.loader is None:
     raise RuntimeError(f"QA 구현을 불러올 수 없다: {_IMPL}")

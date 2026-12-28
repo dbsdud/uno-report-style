@@ -87,7 +87,7 @@ def test_rendered_document_passes_qa(built, mode, tmp_path):
     assert r.returncode == 0, f"QA 실패:\n{r.stdout}\n{r.stderr}"
 
     # 플러그인·파일 복사 설치에는 스킬 폴더만 남는다. 저장소 루트 없이도 같은 QA가 돌아야 한다.
-    copied = tmp_path / "korean-report-doc"
+    copied = tmp_path / "uno-report-doc"
     shutil.copytree(DOC, copied)
     skill = (copied / "SKILL.md").read_text(encoding="utf-8")
     assert "<스킬경로>/assets/qa.py" in skill
