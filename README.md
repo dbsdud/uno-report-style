@@ -1,6 +1,6 @@
 > [korean-report-skills](https://github.com/JangHyun-bin/korean-report-skills) 1.20.1 의 개인 포크입니다.
 > 본문은 개조식이 기본이고 카드형 배치를 쓰지 않습니다. 원본 변경은 `git fetch upstream && git merge upstream/main` 으로 받습니다.
-> 아래 본문의 설치 명령은 원본용입니다. 포크는 `/plugin marketplace add dbsdud/uno-report-style`, `/plugin install uno-report@uno-report` 로 설치합니다.
+> 아래 본문의 설치 명령은 원본용입니다. 포크는 `/plugin marketplace add dbsdud/claude-plugins`, `/plugin install uno-report@dbsdud` 로 설치합니다.
 
 <img src="docs/assets/logo.svg" width="30" align="middle" alt=""> <b>korean-report-skills</b>
 

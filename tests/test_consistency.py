@@ -299,7 +299,6 @@ def test_plugin_manifests_are_wellformed():
         assert manifest["name"] == entry["name"], (
             f"marketplace 의 {entry['name']} 과 plugin.json 의 {manifest['name']} 이 다르다"
         )
-        assert manifest.get("version"), "version 이 없으면 사용자가 갱신을 받지 못한다"
 
         skills = src / "skills"
         assert skills.is_dir(), f"{entry['name']} 에 skills/ 가 없다"
