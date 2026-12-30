@@ -31,5 +31,5 @@ You may obtain a copy of the License at
 
 ---
 
-이 저장소(dbsdud/uno-report-style)는 위 korean-report-skills 1.20.1 을 수정한 포크다.
+이 저장소(hwang-uno/uno-report-style)는 위 korean-report-skills 1.20.1 을 수정한 포크다.
 변경 — 스킬·플러그인 이름, 카드형 컴포넌트 제거, 개조식 규칙과 검사(`lint.py --outline`) 추가.
