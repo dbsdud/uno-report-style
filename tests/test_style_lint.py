@@ -204,10 +204,52 @@ def test_html_heading_check_survives_a_generator_without_newlines():
     assert [f.rule_id for f in run(html, "시험.html", html=True)] == ["KRS-1.1-HEADING"]
 
 
-def test_svg_figure_titles_are_not_headings():
-    """도해 안의 주장은 문장이어도 된다 — SVG text 는 제목이 아니다."""
-    svg = '<svg class="fig"><text>CD는 웨이퍼 안에서도 흔들린다</text></svg>\n'
-    assert not [f for f in run(svg, "시험.html", html=True) if f.rule_id == "KRS-1.1-HEADING"]
+def figure_findings(body, html=True):
+    text = f'<svg class="fig">{body}</svg>'
+    return [(f.line, f.col, f.found) for f in run(text, "도해.svg", html=html)
+            if f.rule_id == "KRS-1.1-FIGURE"]
+
+
+@pytest.mark.parametrize("body", [
+    "<text>CD는 웨이퍼 안에서도 흔들린다</text>",
+    "<text>순서는 같다. 낮에는 사람이 확인</text>",
+    "<text>지표(낮을수록 좋다)</text>",
+    "<text>편차가 크다 (nm)</text>",
+    "<text>낮을수록 좋다 ↓</text>",
+    "<text>확인하십시오</text>",
+    "<text>승인되었는가?</text>",
+    "<text><tspan x='0'>정해진 조건으로</tspan>\n<tspan x='0' dy='14'>대신한다</tspan></text>",
+    "<text>&#54869;&#51064;&#54620;&#45796;</text>",
+    "<title>편차가 발생한다</title>",
+    "<foreignObject><div><p>편차가 발생한다</p></div></foreignObject>",
+    "<svg><g/></svg><text>편차가 발생한다</text>",
+])
+def test_svg_sentences_are_reported(body):
+    assert len(figure_findings(body)) == 1
+
+
+@pytest.mark.parametrize("label", [
+    "개요", "필요", "과다", "열 수 과다", "5분마다", "아니요", "AWS 람다", "협의 아젠다",
+    "처리한다 「품절」", "사용자 인가", "상한가",
+    "재시도 가능?", "검사 레시피 확정", "인력소요", "버전 1.2", "`완료했다`", "「흔들린다」 문구",
+    "<tspan>편차가 크다는</tspan><tspan>판정</tspan>",
+])
+def test_svg_nominal_labels_are_accepted(label):
+    assert figure_findings(f"<text>{label}</text>") == []
+
+
+def test_svg_finding_points_at_the_text():
+    body = '\n<g><text x="1">정상</text><text\n x="2">\n  편차가 발생한다</text></g>\n'
+    assert figure_findings(body) == [(4, 3, "편차가 발생한다")]
+    line = "<text>하나다</text><text>둘이다</text>"
+    assert [col for _, col, _ in figure_findings(line)] == [24, 40]
+
+
+def test_svg_check_respects_exemption_and_document_title():
+    assert not figure_findings("<text>흔들린다</text><!-- style-exempt -->")
+    assert not figure_findings("<!-- <text>흔들린다</text> -->")
+    page = "<head><title>편차가 발생한다</title></head><svg><text>편차</text></svg>"
+    assert not [f for f in run(page, "시험.html", html=True) if f.rule_id == "KRS-1.1-FIGURE"]
 
 
 # ── 고치기 ───────────────────────────────────────────────────

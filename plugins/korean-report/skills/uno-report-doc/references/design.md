@@ -277,8 +277,8 @@ Sentence headings read as commentary and age badly when the document is revised;
 phrases name the topic and let the body carry the claim. Use an em dash to qualify —
 `K — 핵심이자 약점`, `상한 2.5 와 공개셋 요구치의 여유`.
 
-Figure titles inside SVG are the exception: they are statements, not headings, and may
-be full sentences.
+The same rule covers titles, subtitles and labels inside SVG. Do not put an explanatory
+sentence under a title; a subtitle, if needed, is one noun-phrase line — author, date, scope.
 
 **Prose register.** Body text is expository, not conversational. Two patterns to avoid:
 
