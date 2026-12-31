@@ -168,38 +168,47 @@ def fig_gantt(tasks, start, end, markers=None, title=""):
             f'<div class="gaxis">{months}</div></div>')
 
 
-# ══════════════════════════════════════════════════ 4. 플로우
+# ══════════════════════════════════════════════════ 3. 플로우
 def fig_flow(steps, title="", note="", highlight=None):
-    """steps : [(제목, 설명)] · highlight : 강조할 인덱스"""
+    """
+    steps : [(제목, 설명)] · highlight : 강조할 인덱스
+
+    단계를 상자로 감싸지 않는다. 단계 위의 가로선이 구간을, 화살표가 순서를 나타낸다.
+    """
     n = len(steps)
-    W, GAP = 196, 36
+    W, GAP, TOP = 196, 36, 12
     aid = f"arrow{next(_seq)}"       # 한 문서에 도해가 여럿이어도 id 가 겹치지 않게
     out = ""
+    nlines = 1
     for i, (t, d) in enumerate(steps):
         t = esc(t)
         x = 30 + i * (W + GAP)
         hl = (i == highlight)
-        out += (f'<rect class="{"fi-pale st-pri" if hl else "fi-canvas st-line"}" '
-                f'x="{x}" y="56" width="{W}" height="112" rx="10" '
-                f'stroke-width="{1.6 if hl else 1}"/>')
-        out += (f'<text class="{"fi-pri" if hl else "fi-ink"}" x="{x+14}" y="82" '
+        out += (f'<line class="{"st-pri" if hl else "st-ink"}" x1="{x}" y1="{TOP}" x2="{x+W}" y2="{TOP}" '
+                f'stroke-width="{2.4 if hl else 1}"/>')
+        out += (f'<text class="{"fi-pri" if hl else "fi-ink"}" x="{x}" y="{TOP+26}" '
                 f'font-size="13" font-weight="600">{t}</text>')
-        for k, line in enumerate(str(d).split("\n")):
-            out += f'<text class="fi-ink48" x="{x+14}" y="{106+k*17}" font-size="10.5">{esc(line)}</text>'
+        lines = str(d).split("\n")
+        nlines = max(nlines, len(lines))
+        for k, line in enumerate(lines):
+            out += f'<text class="fi-ink48" x="{x}" y="{TOP+48+k*17}" font-size="11">{esc(line)}</text>'
         if i < n - 1:
-            ax = x + W + 4
-            out += (f'<line class="st-mid" x1="{ax}" y1="112" x2="{ax+GAP-10}" y2="112" '
+            ax = x + W + 5
+            out += (f'<line class="st-mid" x1="{ax}" y1="{TOP}" x2="{ax+GAP-10}" y2="{TOP}" '
                     f'stroke-width="1.4" marker-end="url(#{aid})"/>')
-    w = 30 + n * (W + GAP)
-    return f'''<svg viewBox="0 0 {w} 216" class="fig" role="img" aria-label="{esc(title)}">
+    w = 60 + n * W + (n - 1) * GAP
+    h = TOP + 48 + (nlines - 1) * 17 + 12
+    if note:
+        h += 24
+        out += f'<text class="fi-ink48" x="30" y="{h-8}" font-size="11">{esc(note)}</text>'
+    return f'''<svg viewBox="0 0 {w} {h}" class="fig" role="img" aria-label="{esc(title)}">
 <defs><marker id="{aid}" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto">
 <path class="fi-mid" d="M0,0 L8,3 L0,6 z"/></marker></defs>
 <g font-family="{FONT}">{out}
-<text class="fi-ink48" x="30" y="206" font-size="11">{esc(note)}</text>
 </g></svg>'''
 
 
-# ══════════════════════════════════════════════════ 5. 수직선 (분포)
+# ══════════════════════════════════════════════════ 4. 수직선 (분포)
 def fig_numberline(points, lo, hi, marker=None, title="", note=""):
     """
     points : [(라벨, 값)]
@@ -238,7 +247,7 @@ def fig_numberline(points, lo, hi, marker=None, title="", note=""):
 </g></svg>'''
 
 
-# ══════════════════════════════════════════════════ 6. 대비 막대
+# ══════════════════════════════════════════════════ 5. 대비 막대
 def fig_compare(rows, maxv, title="", sub="", note=""):
     """
     rows : [(라벨, 주값, 부값, 주표기, 부표기)] — 두 기준 대비
@@ -274,7 +283,7 @@ def fig_compare(rows, maxv, title="", sub="", note=""):
 </g></svg>'''
 
 
-# ══════════════════════════════════════════════════ 7. 산점 + 모형선
+# ══════════════════════════════════════════════════ 6. 산점 + 모형선
 def fig_scatter(points, lo, hi, xlabel="", ylabel="", title=""):
     """points : [(x, y, 라벨)] · y=x 항등선을 함께 그린다"""
     if hi <= lo:

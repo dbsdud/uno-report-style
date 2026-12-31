@@ -39,7 +39,7 @@ Values live in `assets/css/tokens.css`; this section names the roles only.
 | Accent — the only chromatic value | `--accent` (dark surfaces redefine it) |
 | Text on accent | `--on-accent` |
 | Ink — body · secondary · captions | `--ink` · `--ink-2` · `--ink-3` |
-| Surfaces — canvas · alternating · callout fill | `--surface` · `--surface-2` · `--surface-3` |
+| Surfaces — canvas · code chip · on request | `--surface` · `--surface-2` · `--surface-3` |
 | Rules — heavy · hairline · divider | `--rule-heavy` · `--rule` · `--rule-soft` |
 | Highlight — a reading layer (§4.7) | `--mark` · `--mark-ink` (fixed) |
 | Figure palette | `--fig-line` · `--fig-soft` · `--fig-pale` · `--fig-mid` |
@@ -55,7 +55,7 @@ until 2.0.
 - On dark tiles the accent switches to the dark-surface value of `--accent`. The
   light-surface blue fails contrast on `#272729`.
 - Red, amber, and green are **not** severity signals here. Severity is expressed by
-  border weight and position (§4.3), not by hue.
+  weight and horizontal rules (§4.3), not by hue.
 - **The highlight yellow is not a second accent and may not be used as one.** The accent
   answers *this is the point*; the highlight answers *read this part*. One is the
   author's pointer, the other is a reading layer laid over finished prose. The moment a
@@ -90,12 +90,12 @@ a 4px grid, tracking tightening monotonically with size. Print overrides the sam
 | h1 (paper) | `--t8` |
 | h2 — deck · paper | `--t6` · `--t4` |
 | h3 | `--t3` |
-| Lead | `--t2` |
+| Lead · `.claim` | `--t2` |
 | Subtitle · h4 | `--t1` |
 | Body | `--t0` |
-| Table · lists · callout text | `--t-1` |
+| Table · lists · `.note` · `.warn` | `--t-1` |
 | Caption · eyebrow · table header | `--t-2` |
-| Badge | `--t-3` |
+| Status label | `--t-2` |
 | EOD — paper · deck | `--t-3` · `--t-2` |
 
 **Tracking is negative for display sizes and near-zero for small text.** This is the
@@ -129,7 +129,7 @@ The same tokens produce two layouts. Choose before writing, not after.
 | Use for | meetings, agendas, decisions | analysis, benchmarks, specifications |
 | Orientation | landscape | portrait |
 | Page mapping | 1 section = 1 page | continuous flow |
-| Section chrome | full-bleed tiles, alternating | hairline-ruled headings |
+| Section chrome | full-bleed tiles, one background | hairline-ruled headings |
 | Text density | one idea per page | full prose |
 | Measure | 1120px | 720px |
 | Vertical alignment | centered in page | top-aligned, flows |
@@ -137,19 +137,15 @@ The same tokens produce two layouts. Choose before writing, not after.
 **Never mix.** A deck with paragraph-length prose reads as a badly formatted report; a
 paper with tile backgrounds reads as slides someone printed by mistake.
 
-### 2.1 Deck: tile alternation
+### 2.1 Deck: one background
 
-Sections are full-bleed bands. The background sequence carries the rhythm:
+Every tile is `light`, including the cover and the closing page. Hierarchy comes from the
+heading, the measure, and white space.
 
-```
-black (cover) → light → parchment → dark → light → parchment → … → black (EOD)
-```
-
-- **Dark tiles are reserved for the two or three most consequential sections** — the
-  central claim, the gap analysis, the roadmap. Using dark for a routine table wastes it.
-- Two adjacent tiles never share a background.
-- Cover and closing are `--black`, distinct from the `.dark` surface (`--surface` under
-  `.dark`) used mid-document.
+- **Do not alternate backgrounds.** A light / grey / dark rhythm is decoration: the colour of
+  a page tells the reader nothing about its content.
+- `.parch`, `.dark` and `.black` stay available for a requester who asks for them. Figures
+  and tables keep working on those surfaces because they read the tokens.
 
 ### 2.2 Paper: continuous flow
 
@@ -171,7 +167,7 @@ it labels without competing.
 ### 3.1 Deck cover
 
 ```html
-<section class="tile black cover">
+<section class="tile light cover">
   <div class="wrap">
     <h1 class="hero">Document title</h1>
     <div class="rule"></div>
@@ -206,26 +202,25 @@ hairline.
 
 ## 4. Components
 
-### 4.1 Status badges
+### 4.1 Status labels
 
 For documents that report measurement, implementation, or completeness state. Status
 appears **inline, at the claim**, never only in a legend.
 
+The word carries the status. Labels have no fill, no outline, and no pill shape.
+
 ```css
-.bdg{ display:inline-block; font-size:11px; font-weight:600; letter-spacing:0;
-      padding:1px 7px; border-radius:var(--r-pill); vertical-align:1.5px;
-      white-space:nowrap }
-.bdg.meas{ background:var(--accent); color:#fff }              /* measured  */
-.bdg.impl{ color:var(--accent); border:1px solid rgba(0,102,204,.5) } /* exists, unused */
-.bdg.none{ color:var(--ink-3); border:1px dashed var(--ink-3) } /* not measured */
-.bdg.no  { color:var(--ink-3); border:1px solid var(--ink-3) }  /* impossible */
+.bdg     { font-size:var(--t-2); white-space:nowrap; color:var(--ink-3) }
+.bdg.meas{ font-weight:600; color:var(--ink) }            /* measured       */
+.bdg.impl{ color:var(--ink-2) }                           /* exists, unused */
+.bdg.none{ border-bottom:1px dashed var(--ink-3) }        /* not measured   */
+.bdg.no  { border-bottom:1px solid var(--ink-3) }         /* impossible     */
 ```
 
-The encoding is **fill → outline → dashed**, matching confidence. It survives grayscale
-printing, which color coding does not.
+Weight and underline follow confidence, so the encoding survives grayscale printing.
 
-Define the badges once, near the top, in a `.legend` row. Never use emoji for status:
-they render inconsistently across platforms and carry no weight in print.
+In a table with a status column, plain text in the cell is enough. Never use emoji for
+status: they render inconsistently across platforms and carry no weight in print.
 
 ### 4.2 Tables
 
@@ -258,25 +253,23 @@ compresses in print:
 }
 ```
 
-### 4.3 Callouts
+### 4.3 Set-apart text
 
-Four variants, distinguished by **border position and weight** — never by color.
+Four variants, distinguished by **size, weight, and horizontal rules** — never by a box, a
+fill, or a coloured bar at the left edge.
 
-| Variant | Border | Fill | Use |
-|---|---|---|---|
-| `.note` | 1px all round | `--surface-3` | scope limits, methodology caveats |
-| `.warn` | 3px left, `--ink` | `#fff` | corrections, things that will mislead |
-| `.finding` | 3px left, `--accent` | `#fff` | the document's own conclusions |
-| `.claim` | none | `--surface-2` | the single defensible statement |
+| Variant | Treatment | Use |
+|---|---|---|
+| `.note` | small, muted text | scope limits, methodology caveats |
+| `.warn` | heavy rule above, hairline below | corrections, things that will mislead |
+| `.finding` | first paragraph in weight 600 | the document's own conclusions |
+| `.claim` | larger text | the single defensible statement |
 
-```css
-.note,.warn,.finding,.claim{ border-radius:var(--r-md); padding:18px 22px; margin:24px 0 }
-.warn   { background:#fff; border:1px solid var(--rule); border-left:3px solid var(--ink) }
-.finding{ background:#fff; border:1px solid rgba(0,102,204,.3); border-left:3px solid var(--accent) }
-```
+Most sentences need none of these, and a section takes at most one. Use one when the reader would otherwise miss the
+sentence, not to break up a page.
 
-A `.finding` may carry a `.cav` trailer — a hairline-separated line in `--ink-3` stating
-the limits of the finding. Conclusions and their caveats stay in the same box.
+A `.finding` may carry a `.cav` trailer — a line in `--ink-3` stating the limits of the
+finding. Conclusions and their caveats stay together.
 
 **Heading form.** Callout titles and sub-headings are **noun phrases, not sentences**.
 Write `일정 시사점`, not `일정이 말하는 것`; `가드의 정상 동작`, not `가드는 제 역할을 했다`.
@@ -306,14 +299,14 @@ metaphors, and translating them costs precision. So `킬러 디펙트가 다이�
 the expository register of the surrounding prose. This applies to figure labels and table
 cells as well as body text.
 
-### 4.4 No cards
+### 4.4 Headline figures
 
-Never lay content out as cards: no metric tiles, no bordered or rounded boxes in a grid,
-no icon-title-blurb blocks. Headline numbers go in a table with `항목 · 이전 · 현재 · 상태`
-columns; parallel items go in a list or a table. An absent measurement is a table row with
-the `미측정` badge — missing data is data. `qa.py` fails the build when it finds a card.
+Headline numbers go in a table with `항목 · 이전 · 현재 · 상태` columns, one row per number. A
+single number belongs in a sentence. An absent measurement is a table row with the `미측정`
+label — missing data is data.
 
-Callouts (§4.3) are the only boxes allowed, at most one per section.
+Place any caveat that qualifies the numbers **immediately below the table**, not in a later
+section. A reader who screenshots the numbers must capture the caveat too.
 
 ### 4.5 Lists
 
@@ -371,7 +364,7 @@ section is making more than one point and should be split.
 In grayscale print the yellow flattens to the same value as `--surface-2`, so a highlight
 and a code chip become indistinguishable. That is acceptable: the highlight guides a
 reader through the screen copy and never carries a claim on its own. Anything the printed
-document must not lose belongs in a badge (§4.1) or a callout (§4.3).
+document must not lose belongs in a status label (§4.1) or set-apart text (§4.3).
 
 **Italic.** Pretendard ships no italic face. Applied to Hangul, the browser synthesises an
 oblique and the strokes break. Italic is therefore restricted to spans declared as Latin:
@@ -385,6 +378,28 @@ Write `<i lang="en">alpha</i>` for a variable or a scientific name. An undeclare
 renders upright and nothing happens — a silent no-op is better than slanted Hangul, and
 it teaches the rule the first time someone reaches for it. Italic names a *variable*;
 `code` names a *literal string*. Both have a place and they are not substitutes.
+
+### 4.8 No card layout
+
+A card layout puts every item in the same box whatever the item says. Readers recognise it
+as generated output, and the boxes hide which item matters.
+
+| Do not | Write instead |
+|---|---|
+| Grid of boxes for parallel items | a table with one row per item |
+| Large number with a small caption, boxed | a table row (§4.4) or a sentence |
+| Box with a coloured bar at the left edge | a sentence in weight 600, or `.warn` |
+| Pill-shaped labels, numbers in circles, icons | plain text |
+| Boxes joined by arrows that only name the steps | one sentence listing the steps |
+
+Do not pad a list to three items, and do not give every page the same skeleton. The shape of
+a page follows its content.
+
+`assets/qa.py` measures the rendered page. It fails when two or more boxes, pills included,
+appear under one `h2`, or when a box carries a coloured left bar. It reads computed styles,
+so ordinary hand-written borders, fills and shadows are caught as well. Elements whose class
+name contains `card`, and the removed `.metric`, fail regardless of how they render. It does not measure
+table cells, shapes inside an SVG, outlines, pseudo-elements, or gradients; check those by eye.
 
 ---
 
@@ -446,7 +461,7 @@ a matplotlib default face next to Pretendard is a visible seam.
 | **Sawtooth / accumulation** | Two panels side by side, same axis scale, differing only in the parameter under discussion. |
 | **Scatter with a model** | Plot the identity line `y = x` as `--ink-3` dashed; annotate each point with its ratio to the prediction. Two points are enough if the ratio is the finding. |
 | **Number line** | Dots on a single rule, labels alternating above and below to avoid collision; a dashed vertical marks the value under scrutiny. |
-| **Flow / pipeline** | Rounded rects, `1px #c7ccd2` stroke. One node filled `--code-bg` marks the subject. Arrows `#8695a6`, `1.4px`, triangular marker. |
+| **Flow / pipeline** | A rule above each step, no boxes. The subject takes a heavier accent rule. Arrows `#8695a6`, `1.4px`, triangular marker. |
 | **Distribution curve** | Single `2.5px --ink` stroke over a `#dfe4e9` fill; shaded bands for regions of interest. Never a gradient. |
 
 ### 5.4 Captions
@@ -619,9 +634,9 @@ Every document ends with a terminal marker and nothing else.
 **Deck**
 
 ```html
-<section class="tile black">
+<section class="tile light">
   <div class="wrap">
-    <p style="font-size:14px;font-weight:600;letter-spacing:.08em;color:#8b8b90">EOD</p>
+    <p class="eod">EOD</p>
   </div>
 </section>
 ```
@@ -640,7 +655,7 @@ Every document ends with a terminal marker and nothing else.
   `#8b8b90`. It is a marker, not a heading.
 - **No valediction, no organization name, no logo, no thanks.** The document ends where
   the content ends; the mark only confirms nothing was truncated.
-- Deck: a full black page, left-aligned, matching the cover. Paper: a hairline-ruled
+- Deck: its own page, left-aligned, matching the cover. Paper: a hairline-ruled
   footer.
 - The mark is never preceded by a summary. If a summary is needed, it is a section.
 
@@ -689,7 +704,7 @@ Run before delivering. Screenshot the rendered output; do not trust the source.
 - [ ] Exactly one accent hue present in native elements (imported figures: §5.5)
 - [ ] Every figure caption numbered; schematics marked as such
 - [ ] Any raster figure is base64-embedded, framed, and paired with native quantification
-- [ ] Every status claim carries a badge at the claim, not only in the legend
+- [ ] Every status claim carries a label at the claim, not only in the legend
 - [ ] At most one `<mark>` per section, and none on a heading, number, or link
 - [ ] Italic appears only inside a span declared `lang="en"`
 - [ ] Callout and sub-heading titles are noun phrases, not sentences
@@ -708,13 +723,15 @@ Run before delivering. Screenshot the rendered output; do not trust the source.
 | Highlight several spans in one section | The marker stops marking; same failure as a second accent |
 | Let `<mark>` inherit its text color | Dark tiles flip `--ink` to white, leaving white type on yellow |
 | Italicise Hangul | No italic face exists; the synthesised oblique breaks the strokes |
-| Use red/amber/green for severity | Fails grayscale print; the border system already encodes it |
+| Use red/amber/green for severity | Fails grayscale print; weight and rules already encode it |
 | Use emoji as status markers | Platform-inconsistent, weightless in print |
 | Put a display equation in a table cell | Breaks row rhythm and column alignment |
 | Load fonts or math from a CDN at runtime | The document stops being self-contained |
 | Reference a raster figure by relative path | Same — the file breaks when moved |
 | Repeat the section title inside a figure | Duplicates the caption; wastes the figure's top |
-| Add shadows to lift a card | Nothing in this system floats |
+| Lay out items as cards, boxes, or pills | The shape repeats regardless of content (§4.8) |
+| Alternate tile backgrounds | Decoration that carries no information (§2.1) |
+| Add shadows | Nothing in this system floats |
 | Write callout titles as sentences | Headings name the topic; the body makes the claim |
 | Paraphrase a technical fact colloquially | Register break; the fact reads as an aside |
 | Anthropomorphise components | Metaphor clashes with the surrounding expository prose |

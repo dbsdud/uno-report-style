@@ -35,7 +35,7 @@ PAPER_BODY = '''<header class="paper-head">
 
 <section class="abstract"><h2>ABSTRACT</h2>
 <p>발견한 것, 새로 기여한 것, 아직 없는 것을 이 순서로 적는다.</p>
-<div class="legend">%s 실제로 측정된 값 · %s 수단은 있으나 미사용 · %s 아직 측정하지 않음</div>
+<div class="legend">%s: 실제로 측정된 값 · %s: 수단은 있으나 미사용 · %s: 아직 측정하지 않음</div>
 </section>
 
 <section id="s1"><h2><span class="sn">1</span>첫 절</h2>
@@ -52,26 +52,24 @@ PAPER_BODY = '''<header class="paper-head">
 
 # 치환 자리 수와 순서는 PAPER_BODY 와 같아야 한다 —
 # 생성기의 sub() 호출이 두 모드에서 같은 인자 목록을 넘기기 때문이다.
-DECK_BODY = '''<section class="tile black cover"><div class="wrap">
+DECK_BODY = '''<section class="tile light cover"><div class="wrap">
 <h1 class="hero">{title}</h1>
 <div class="rule"></div>
 <div class="meta">{date}<br>소속 · 작성자</div>
 </div></section>
 
 <section class="tile light"><div class="wrap">
-<p class="eyebrow">아젠다</p>
 <h2><span class="sn">1</span>첫 절</h2>
 <p>한 페이지에 한 가지만 담는다. 문단이 길어지면 paper 모드가 맞다.</p>
-<div class="legend">%s 실제로 측정된 값 · %s 수단은 있으나 미사용 · %s 아직 측정하지 않음</div>
+<div class="legend">%s: 실제로 측정된 값 · %s: 수단은 있으나 미사용 · %s: 아직 측정하지 않음</div>
 </div></section>
 
-<section class="tile dark"><div class="wrap">
-<p class="eyebrow">핵심</p>
+<section class="tile light"><div class="wrap">
 <h2><span class="sn">2</span>가장 중요한 절</h2>
 %s%s
 </div></section>
 
-<section class="tile parch"><div class="wrap">
+<section class="tile light"><div class="wrap">
 <h2><span class="sn">3</span>상태와 결정 요청</h2>
 %s%s
 <ol class="concl"><li>결정이 필요한 것.</li></ol>
@@ -209,7 +207,7 @@ def main() -> int:
     print(f"  python {out} --font 다른글꼴.woff2   # 동봉 Pretendard 교체")
     print()
     print("`# 여기부터 고쳐 쓴다` 구간의 도해·표·본문을 바꾸면 된다.")
-    print("도해 7종은 references/figures.md, 문체 규약은 uno-report-style 참조.")
+    print("도해 6종은 references/figures.md, 문체 규약은 uno-report-style 참조.")
     return 0
 
 

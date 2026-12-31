@@ -59,6 +59,16 @@ def test_no_negative_geometry(name, svg):
             assert v >= 0, f"{name} 의 rect {attr} 가 음수({v}) — SVG 는 이 요소를 렌더하지 않는다"
 
 
+# ── fig_flow — 상자 없음 ────────────────────────────────────
+def test_flow_draws_no_boxes_and_fits_its_viewbox():
+    """단계를 상자로 감싸지 않는다. 설명 줄 수가 늘어도 viewBox 안에 있어야 한다."""
+    svg = F.fig_flow([("a", "1"), ("b", "2\n3\n4")], highlight=1, note="주석")
+    assert not rects(svg)
+    height = float(parse(svg).get("viewBox").split()[3])
+    ys = [float(e.get("y")) for e in parse(svg).iter() if e.tag.endswith("text")]
+    assert max(ys) < height
+
+
 # ── fig_compare — 대소 무관 ────────────────────────────────
 @pytest.mark.parametrize("a,b", [(3, 8), (8, 3), (5, 5)])
 def test_compare_difference_box_survives_either_ordering(a, b):
@@ -123,7 +133,7 @@ def test_esc_escapes_markup():
 
 
 def test_title_is_escaped_in_aria_label():
-    svg = F.fig_compare([("r", 3, 8, "3", "8")], 10, title='제목 "인용" & <꺾쇠>')
+    svg = F.fig_flow([("t", "d")], title='제목 "인용" & <꺾쇠>')
     assert 'aria-label="제목 &quot;인용&quot; &amp; &lt;꺾쇠&gt;"' in svg
     parse(svg)
 

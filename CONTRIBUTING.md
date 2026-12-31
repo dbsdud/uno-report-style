@@ -50,7 +50,7 @@ node plugins/korean-report/skills/uno-report-doc/assets/mathbuild.js \
 python scripts/qa.py dist/example_deck.html --pdf --shot dist/shots
 ```
 
-`examples/build_example.py` 는 도해 7종·표·배지·콜아웃·메트릭·수식을 한 번씩
+`examples/build_example.py` 는 도해 6종·표·상태 표기·콜아웃·수식을 한 번씩
 전부 씁니다. 새 컴포넌트를 넣었으면 여기에도 추가해 회귀 화면에 나오게 합니다.
 
 특히 확인할 것:

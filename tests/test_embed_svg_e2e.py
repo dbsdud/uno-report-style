@@ -66,7 +66,7 @@ def test_embedded_figures_do_not_interfere(tmp_path):
             const t = document.getElementById(ref);
             if (!t || t.closest('svg[data-embed]') !== u.closest('svg[data-embed]')) foreign.push(ref);
           });
-          const native = document.querySelector('svg.fig:not([data-embed]) rect');
+          const native = document.querySelector('svg.fig:not([data-embed]) line');
           return { dup, foreign, uses: document.querySelectorAll('svg[data-embed] use').length,
                    join: getComputedStyle(native).strokeLinejoin };
         }""")

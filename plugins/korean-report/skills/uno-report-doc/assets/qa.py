@@ -99,6 +99,59 @@ CHECK_JS = """() => {
 }"""
 
 
+# design.md §4.8 — 상자의 반복과 왼쪽 색 띠를 검출한다. CSS 를 직접 작성한 카드도 잡아야 하므로
+# class 이름이 아니라 계산된 스타일로 판정한다. h2 하나가 이끄는 구간에 상자 하나는 허용한다.
+# 표의 셀 · SVG 안의 도형 · outline · pseudo element · gradient 는 보지 않는다.
+BOX_JS = """() => {
+  const SKIP = 'pre, code, mark, svg, img, figure, iframe, .gantt, .katex, .katex-display';
+  const CELL = 'table, thead, tbody, tfoot, tr, th, td, section.tile';
+  const clear = c => c === 'transparent' || /^rgba\\(.*, 0\\)$/.test(c) || /\\/ 0\\)$/.test(c);
+  const vivid = c => {
+    const v = (c.match(/[\\d.]+/g) || []).slice(0, 3).map(Number);
+    return Math.max(...v) - Math.min(...v) > (c.startsWith('color(') ? 0.12 : 30);
+  };
+  const backdrop = e => {
+    for (let p = e.parentElement; p; p = p.parentElement) {
+      const c = getComputedStyle(p).backgroundColor;
+      if (!clear(c)) return c;
+    }
+    return 'rgb(255, 255, 255)';
+  };
+  const heads = [...document.querySelectorAll('h2')];
+  const part = e => heads.filter(
+    h => h.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING).length;
+  const label = e => e.innerText.replace(/\\s+/g, ' ').trim().slice(0, 24) || e.className || e.tagName;
+  const boxed = new Set(), groups = new Map(), bars = [];
+  document.querySelectorAll('body *').forEach(e => {
+    if (!(e instanceof HTMLElement) || e.closest(SKIP) || e.matches(CELL)) return;
+    const r = e.getBoundingClientRect(), s = getComputedStyle(e);
+    if (r.width < 20 || r.height < 20 || s.visibility !== 'visible') return;
+    const side = k => s['border' + k + 'Style'] !== 'none' && !clear(s['border' + k + 'Color'])
+      ? parseFloat(s['border' + k + 'Width']) : 0;
+    const [t, b, l, right] = ['Top', 'Bottom', 'Left', 'Right'].map(side);
+    const filled = !clear(s.backgroundColor) && s.backgroundColor !== backdrop(e);
+    // 무채색 세로선 하나는 단을 나누는 구분선일 수 있다
+    if (l >= 2 && l > right && (vivid(s.borderLeftColor) || filled || t > 0 || b > 0)) {
+      bars.push(label(e));
+      return;
+    }
+    if (!(t > 0 && b > 0 && l > 0 && right > 0) && !filled && s.boxShadow === 'none') return;
+    // 같은 구간에서 같은 상자 안에 있는 것끼리 센다 — 상자 안의 상자 하나는 반복이 아니다
+    let outer = e.parentElement;
+    while (outer && !boxed.has(outer)) outer = outer.parentElement;
+    boxed.add(e);
+    const n = part(e);
+    if (!groups.has(outer)) groups.set(outer, new Map());
+    const g = groups.get(outer);
+    g.set(n, [...(g.get(n) || []), label(e)]);
+  });
+  return {
+    bars,
+    repeated: [...groups.values()].flatMap(g => [...g.values()]).filter(v => v.length > 1),
+  };
+}"""
+
+
 def footer_template(title: str) -> str:
     """
     paper PDF 의 쪽 하단. Chromium 이 pageNumber · totalPages class 에 값을 채운다.
@@ -180,18 +233,24 @@ def run(target: pathlib.Path, pdf: pathlib.Path | None, shot: pathlib.Path | Non
         if "Pretendard" not in r["bodyFont"]:
             fails.append(f"body 폰트 스택에 Pretendard가 없다 — {r['bodyFont']}")
         if r["cards"]:
-            fails.append(f"카드형 배치 {r['cards']}개 — 표나 목록으로 바꾼다 (design.md §4.4)")
+            fails.append(f"카드형 배치 {r['cards']}개 — 표나 목록으로 바꾼다 (design.md §4.8)")
         if r["svgClipped"]:
             fails.append(f"viewBox 밖으로 나간 도해 — {r['svgClipped']}")
         if r["darkEmbeds"]:
             fails.append(f"다크 surface 위의 외부 SVG — {r['darkEmbeds']}. 원본 색이 고정되어 "
                          "읽히지 않는다 — 밝은 surface 로 옮긴다 (design.md §5.5)")
+        box = pg.evaluate(BOX_JS)
+        for labels in box["repeated"]:
+            fails.append(f"카드형 배치 — 한 절에 상자 {len(labels)}개 {labels}. "
+                         "표 · 목록 · 본문으로 바꾼다 (design.md §4.8)")
+        if box["bars"]:
+            fails.append(f"왼쪽 색 띠 상자 — {box['bars']}. 굵기나 가로 괘선으로 구분한다 (design.md §4.8)")
         # 캡션은 표에도 붙으므로 하한만 본다.
         if r["figcaps"] < r["figs"]:
             fails.append(f"캡션 없는 도해가 있다 — svg {r['figs']} · figcap {r['figcaps']}")
 
         notes.append(f"모드 {mode} · 수식 {r['katex']} · 도해 {r['figs']} · 캡션 {r['figcaps']} · "
-                     f"배지 {r['badges']} · 간트 {r['gantt']} · 타일 {r['tiles']}")
+                     f"상태 표기 {r['badges']} · 간트 {r['gantt']} · 타일 {r['tiles']}")
 
         # deck은 인쇄 레이아웃에서 타일이 한 쪽을 넘지 않아야 한다.
         if landscape:

@@ -13,14 +13,13 @@
      타일은 full-bleed 이므로 래퍼로 감싸지 않는다. 표지는 다음 형태를 쓴다.
      (이 주석에 치환 토큰을 적지 않는다 — 파이썬 str.replace 는 전부 치환한다)
 
-     <section class="tile black cover"><div class="wrap">
+     <section class="tile light cover"><div class="wrap">
        <h1 class="hero">문서 제목</h1>
        <div class="rule"></div>
        <div class="meta">2026-08-10<br>조직명</div>
      </div></section>
 
-     배경 순서 — black(표지) → light → parch → dark → light → parch → … → black(EOD)
-     인접한 두 타일은 배경을 공유하지 않는다. dark 는 가장 중요한 2~3개 절에만 쓴다. -->
+     배경은 전부 light 다. 타일마다 배경을 교차하지 않는다(design.md §2.1). -->
 __BODY__
-<section class="tile black"><div class="wrap"><p class="eod">EOD</p></div></section>
+<section class="tile light"><div class="wrap"><p class="eod">EOD</p></div></section>
 </body></html>

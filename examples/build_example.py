@@ -6,7 +6,7 @@ build_example.py — SKILL.md §2 파이프라인의 참조 구현.
     python examples/build_example.py deck
 
 dist/example_<mode>_raw.html 을 만든다. 이어서 mathbuild.js 가 자립형 HTML 로 만든다.
-도해 7종·표·배지·콜아웃·메트릭·수식을 모두 한 번씩 쓰므로 회귀 확인에도 쓴다.
+도해 6종·표·상태 표기·콜아웃·수식을 모두 한 번씩 쓰므로 회귀 확인에도 쓴다.
 
 내용은 **가상 사례**다 — 「A사 — 인라인 계측 체계 확립과 수율 개선」.
 실재하는 기업·공정·수치가 아니며, 문체 규약을 보이기 위한 예시일 뿐이다.
@@ -74,13 +74,6 @@ GANTT = fig_gantt(
     start="2026-08-01", end="2026-11-01",
     markers=[("2026-08-31", "품질보고", "gate"), ("2026-10-15", "목표", "pilot")])
 
-IMPROVE_TBL = tbl(
-    ["번호", "개선 항목", "조치", "결과"],
-    [[1, "검사–빈닝 연결", "판정 기준 정정", "계측 900 → 590초"],
-     [2, "양산 조건 벤치", "양산 구성 기준 재측정", "측정 체계 확립"],
-     [3, "인라인 데이터 편입", "계측값을 수율 분석에 연결", "분석 체인 편입"],
-     [4, "장비 매칭 경로", "매칭 검증 복구", "재현 감시 재개"]])
-
 FLOW = fig_flow(
     steps=[("검사", "결함 검출"), ("빈닝", "킬러 · 뉴슨스 판정"),
            ("수율 분석", "시그니처 추출"), ("공정 피드백", "레시피 보정")],
@@ -105,6 +98,13 @@ SCATTER = fig_scatter(
     title="예측 대 실측")
 
 # ── 표 ──────────────────────────────────────────────────────
+IMPROVE_TBL = tbl(
+    ["개선", "내용", "결과"],
+    [["검사–빈닝 연결", "판정 기준 정정", "계측 900 → 590초"],
+     ["양산 조건 벤치", "양산 구성 기준으로 수율 재측정", "측정 체계 확립"],
+     ["인라인 데이터 편입", "계측값을 수율 분석 체인에 연결", "편입 완료"],
+     ["장비 매칭 경로", "매칭 검증 복구", "재현 감시 재개"]])
+
 STATUS_TBL = tbl(
     ["항목", "상태", "값"],
     [["웨이퍼당 계측 시간", BADGE_MEAS, "590초"],
@@ -132,8 +132,8 @@ def build(mode: str) -> pathlib.Path:
 <p>검사 판정 기준을 정정하고 양산 조건 기준으로 수율 벤치를 재확립하였다. 유효 검출률은
 4/7 에서 5/7 로, 웨이퍼당 계측 시간은 약 900초에서 약 590초로 개선되었다.
 양산 로트의 오버레이는 아직 계측되지 않았다.</p>
-<div class="legend">%s 실제로 계측된 값 · %s 레시피는 있으나 해당 로트에 미적용 ·
-%s 아직 계측하지 않음</div>
+<div class="legend">%s: 실제로 계측된 값 · %s: 레시피는 있으나 해당 로트에 미적용 ·
+%s: 아직 계측하지 않음</div>
 <p class="srcline">본 문서는 문체 규약을 보이기 위한 가상 사례다. 실재하는 기업·공정·수치가 아니다.</p>
 </section>
 
@@ -196,7 +196,8 @@ def build(mode: str) -> pathlib.Path:
             STATUS_TBL, tblcap(2, "항목별 상태 표기"),
             WIDE_TBL, tblcap(3, "구역별 계측 요약"))
     else:
-        body = sub('''<section class="tile black cover"><div class="wrap">
+        # 배경은 light 가 기본이다. 다크 타일 하나는 도해 색 token 의 회귀 확인용이다.
+        body = sub('''<section class="tile light cover"><div class="wrap">
 <h1 class="hero">인라인 계측 체계 확립과<br>수율 개선</h1>
 <div class="rule"></div>
 <div class="meta">2026-08-10 · (가상 사례)<br>A사 · 홍길동</div>
@@ -210,7 +211,7 @@ def build(mode: str) -> pathlib.Path:
 %s%s
 </div></section>
 
-<section class="tile parch"><div class="wrap">
+<section class="tile light"><div class="wrap">
 <h2><span class="sn">1</span>구조적 개선</h2>
 %s%s
 </div></section>
@@ -228,7 +229,7 @@ def build(mode: str) -> pathlib.Path:
 %s
 </div></section>
 
-<section class="tile parch"><div class="wrap">
+<section class="tile light"><div class="wrap">
 <h2><span class="sn">4</span>상태와 결정 요청</h2>
 %s%s
 <ol class="concl"><li>착수 시점 확정</li><li>오버레이 계측 보강 대상 결정</li>
