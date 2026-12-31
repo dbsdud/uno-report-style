@@ -80,8 +80,9 @@ if (!done) {
 } else if (!remove) {
   console.log('\n완료하였습니다. 세션을 새로 시작하면 적용됩니다.');
   console.log('/skills 를 입력해 목록에 보이는지 확인해 주세요.');
-  const probe = require('child_process').spawnSync('python3', ['-c', 'import kiwipiepy'], { stdio: 'ignore' });
-  if (probe.status !== 0) {
-    console.log('형태소 검사에는 kiwipiepy 가 필요합니다: python3 -m pip install kiwipiepy');
+  const { spawnSync } = require('child_process');
+  const works = (cmd, args) => spawnSync(cmd, args, { stdio: 'ignore' }).status === 0;
+  if (!works('uv', ['--version']) && !works('python3', ['-c', 'import kiwipiepy'])) {
+    console.log('형태소 검사에는 uv 가 필요합니다: https://docs.astral.sh/uv/getting-started/installation/');
   }
 }

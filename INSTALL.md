@@ -159,13 +159,11 @@ $uno-report-doc 이 데이터로 진행현황 문서를 작성해 줘.
 ## 문서 빌드 의존성
 
 `uno-report-style`의 형태소 검사(활용형까지 판정하는 광의 어간 · 어체 혼용 검사)에는
-`kiwipiepy`가 필요합니다. 설치되어 있지 않으면 검사기가 종료 코드 3(일부 검사 미수행)을 반환합니다.
+[uv](https://docs.astral.sh/uv/getting-started/installation/)가 필요합니다. 검사기가 `uv`로 `kiwipiepy`를
+자동으로 내려받으며, 첫 실행에는 네트워크 연결이 필요합니다. `kiwipiepy`를 직접 설치한 Python에서는
+`uv`가 없어도 됩니다. 둘 다 없으면 나머지 검사만 수행하고, 위반이 없을 때 종료 코드 3(일부 검사 미수행)을 반환합니다.
 
-```bash
-python3 -m pip install kiwipiepy
-```
- `uno-report-doc`의 HTML
-빌드에는 Node 20 이상과 KaTeX가 필요합니다.
+`uno-report-doc`의 HTML 빌드에는 Node 20 이상과 KaTeX가 필요합니다.
 
 ```bash
 npm install katex
