@@ -472,6 +472,8 @@ def lint(text: str, name: str = "-", rules=None, html: bool = False,
     if use_morph:
         out += _morph_findings(text, name, html, all_stems)
     out = _dedupe(out)
+    if heuristic:      # 단위 전체를 가리키므로 형태 finding 과의 중복 제거 대상이 아니다
+        out += _nominal_findings(name, text, html, load_density())
     out.sort(key=lambda f: (f.line, f.col, f.rule_id))
     return out
 
@@ -541,6 +543,52 @@ def _density_findings(name, text, html, density) -> list[Finding]:
                     " · ".join(hits),
                     "완충어를 하나로 줄인다", sent.strip()[:80], "KRS-D-HEDGE",
                 ))
+    return out
+
+
+# 표 셀은 마침표 없이 끝나는 문장이 흔하고, 목록 항목은 마침표로 문장임을 드러낸다.
+# `과다`·`최다` 는 `다` 로 끝나는 명사다.
+# 명사 예외는 낱말 둘뿐이다. 오검출이 늘면 형태소 품사로 판정한다
+CELL_SENTENCE = re.compile(r"(?<![과최])다\.?$")
+ITEM_SENTENCE = re.compile(r"(?<![과최])다\.$")
+WORD_CHAR = re.compile(r"[가-힣A-Za-z0-9]")
+
+
+def _nominal_units(text: str):
+    """(줄, 원문 단위, 가린 단위) — 일반 표 셀과 한 줄짜리 목록 항목."""
+    lines = text.splitlines()
+    for no, ctx, masked in markdown_segments(text):
+        raw = lines[no - 1]
+        if ctx == "table":
+            for cell in split_table_row(raw):
+                yield no, CELL_SENTENCE, cell.strip(), QUOTED.sub(_blank, cell).strip()
+        elif ctx == "prose" and LIST_ITEM.match(raw):
+            nxt = lines[no] if no < len(lines) else ""
+            if nxt.strip() and not LIST_ITEM.match(nxt):
+                continue        # 다음 줄로 이어지는 항목은 한 줄 요약이 아니다
+            body = LIST_LINE.sub("", raw, count=1).strip()
+            yield no, ITEM_SENTENCE, body, LIST_LINE.sub("", masked, count=1).strip()
+
+
+def _nominal_findings(name, text, html, density) -> list[Finding]:
+    """§1.9 — 개조식 자리(표 셀 · 목록 항목)가 짧은 단일 문장으로 끝난다.
+
+    길이로 요약 자리와 서술 자리를 가른다. 규칙·절차를 서술하는 항목은 길다.
+    """
+    limit = density["limits"].get("개조식 문장 종결")
+    if html or not limit:
+        return []
+    out = []
+    for no, ending, raw, masked in _nominal_units(text):
+        if (not ending.search(masked) or SENTENCE_END.search(masked.replace("**", ""))
+                or " · " in masked
+                or len(WORD_CHAR.findall(raw)) > limit):
+            continue
+        out.append(Finding(
+            name, no, 1, "의심", "§1.9 개조식 자리의 명사형 종결", raw[:40],
+            "명사형으로 끝낸다 — 규칙·절차·판단 근거를 서술하는 자리면 문장을 유지한다",
+            raw[:80], "KRS-1.9-NOMINAL",
+        ))
     return out
 
 
@@ -616,13 +664,16 @@ def _flush_label_run(name, run) -> list[Finding]:
     )]
 
 
-OUTLINE_END = re.compile(r"[가-힣](?:다|요|까)[.?!]?$")
-OUTLINE_SENTENCE = re.compile(r"(?:다|요|까)[.?!](?=\s|$)")
+# 과다 · 최다 · 필요 · 중요 · 주요 · 개요 · 수요 · 소요는 문장 종결이 아니라 명사다.
+# 「결과다」 같은 문장과 구분하려고 앞 공백까지 본다
+_ENDING = r"(?:(?<!\s[과최])다|(?<!\s[필중주개수소])요|까)"
+OUTLINE_END = re.compile(rf"[가-힣]{_ENDING}[.?!]?$")
+OUTLINE_SENTENCE = re.compile(rf"{_ENDING}[.?!](?=\s|$)")
 OUTLINE_MAX = 2          # 한 문단에 허용하는 서술 문장 수
 
 
 def _outline_findings(name, segments) -> list[Finding]:
-    """개조식 검사(SKILL.md §1.0). 문장으로 끝나는 목록 항목과 긴 서술 문단을 낸다.
+    """개조식 검사(SKILL.md §1.10). 문장으로 끝나는 목록 항목과 긴 서술 문단을 낸다.
 
     목록 항목이 여러 줄로 이어지면 마지막 줄의 종결만 본다.
     """
@@ -636,14 +687,14 @@ def _outline_findings(name, segments) -> list[Finding]:
         no, last = block[-1]
         if in_list:
             if OUTLINE_END.search(last):
-                out.append(Finding(name, no, 1, "개조식", "§1.0 본문은 개조식", last[-20:],
+                out.append(Finding(name, no, 1, "개조식", "§1.10 개조식 문서", last[-20:],
                                    "명사형이나 ~함·~됨으로 종결한다", last[:80],
                                    "KRS-O-ITEM", "outline-item"))
         else:
             count = sum(len(OUTLINE_SENTENCE.findall(s)) for _, s in block)
             if count > OUTLINE_MAX:
                 first, head = block[0]
-                out.append(Finding(name, first, 1, "개조식", "§1.0 본문은 개조식",
+                out.append(Finding(name, first, 1, "개조식", "§1.10 개조식 문서",
                                    f"서술 문장 {count}개", "목록이나 표로 구성한다", head[:80],
                                    "KRS-O-PARA", "outline-paragraph"))
         block.clear()

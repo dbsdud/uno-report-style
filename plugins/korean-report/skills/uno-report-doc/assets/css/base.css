@@ -46,19 +46,18 @@ i[lang="en"],em[lang="en"]{font-style:italic}
 .eyebrow{font-size:var(--t-2);line-height:var(--lh-2);font-weight:600;letter-spacing:0;
  color:var(--accent);margin-bottom:var(--s-3)}
 .sn{font-size:var(--t-1);font-weight:600;color:var(--accent);flex:none;min-width:20px}
-.legend{display:flex;flex-wrap:wrap;gap:var(--s-2) var(--s-5);margin:var(--s-5) 0 var(--s-3);
+.legend{margin:var(--s-5) 0 var(--s-3);
  font-size:var(--t-2);line-height:var(--lh-2);color:var(--ink-3)}
 .srcline{font-size:var(--t-2);line-height:var(--lh-2);color:var(--ink-3);padding-top:var(--s-3);
  border-top:1px solid var(--rule-soft)}
 
-/* ── status badges ──────────────────────────────────────── */
-.bdg{display:inline-block;font-size:var(--t-3);line-height:var(--lh-3);font-weight:600;letter-spacing:0;
- padding:1px 7px;border-radius:var(--r-pill);vertical-align:1.5px;white-space:nowrap}
-.bdg.meas{background:var(--accent);color:var(--on-accent)}
-.bdg.impl{color:var(--accent);border:1px solid var(--accent);
- border-color:color-mix(in srgb,var(--accent) 50%,transparent)}
-.bdg.none{color:var(--ink-3);border:1px dashed var(--ink-3)}
-.bdg.no{color:var(--ink-3);border:1px solid var(--ink-3)}
+/* ── status labels ──────────────────────────────────────── */
+/* 상태는 글자가 나른다. 알약 모양을 쓰지 않는다 (design.md §4.1) */
+.bdg{font-size:var(--t-2);letter-spacing:0;white-space:nowrap;color:var(--ink-3)}
+.bdg.meas{font-weight:600;color:var(--ink)}
+.bdg.impl{color:var(--ink-2)}
+.bdg.none{border-bottom:1px dashed var(--ink-3)}
+.bdg.no{border-bottom:1px solid var(--ink-3)}
 
 /* ── figures ────────────────────────────────────────────── */
 .fig{width:100%;height:auto;display:block;margin:var(--s-5) 0 var(--s-2)}
@@ -136,22 +135,25 @@ table.num td .katex{font-size:.94em}
 .scroll.wide::-webkit-scrollbar-thumb{background:var(--scroll-thumb);border-radius:3px}
 
 /* ── callouts ───────────────────────────────────────────── */
-.note,.warn,.finding,.claim{border-radius:var(--r-md);padding:18px 22px;margin:var(--s-5) 0}
-.note{background:var(--surface-3);border:1px solid var(--rule-soft)}
-.warn{background:var(--surface);border:1px solid var(--rule);border-left:3px solid var(--rule-heavy)}
-.finding{background:var(--surface);border:1px solid var(--accent);
- border-color:color-mix(in srgb,var(--accent) 30%,transparent);border-left:3px solid var(--accent)}
-.claim{background:var(--surface-2);border:0;font-size:var(--t0);line-height:var(--lh0)}
+/* 상자 · 배경 · 왼쪽 색 띠를 쓰지 않는다. 글자 크기 · 굵기와 가로 괘선으로 구분한다 (design.md §4.3) */
+.note,.warn,.finding,.claim{margin:var(--s-5) 0}
+/* 크기와 색은 상속으로 전달한다 — p 없이 글자나 목록만 넣은 markup 에도 적용된다 */
+.note,.warn{font-size:var(--t-1);line-height:var(--lh-1);color:var(--ink-2)}
+.note{color:var(--ink-3)}
+.warn{padding:var(--s-3) 0;border-top:1px solid var(--rule-heavy);border-bottom:1px solid var(--rule)}
+.finding{font-weight:600;color:var(--ink)}
+.finding>*:not(:first-child){font-weight:400}
+.claim{font-size:var(--t2);line-height:var(--lh2);letter-spacing:var(--tr2)}
 .note p:last-child,.warn p:last-child,.finding p:last-child,.claim p:last-child{margin-bottom:0}
-.note p,.warn p,.finding p{font-size:var(--t-1);line-height:var(--lh-1);color:var(--ink-2)}
-.cav{font-size:var(--t-2)!important;line-height:var(--lh-2);color:var(--ink-3)!important;padding-top:10px;
- border-top:1px solid var(--rule-soft);margin-top:var(--s-3)!important}
-blockquote{margin:var(--s-3) 0;padding:var(--s-3) 18px;background:var(--surface-2);
- border-radius:var(--r-sm);font-size:var(--t-1);line-height:var(--lh-1);color:var(--ink-2)}
-.quote-box{border:1px solid var(--rule);border-radius:var(--r-md);padding:22px 26px;margin:var(--s-5) 0}
+.finding p:has(+.cav),.warn p:has(+.cav){margin-bottom:var(--s-1)}
+.cav{font-size:var(--t-2)!important;line-height:var(--lh-2);color:var(--ink-3)!important}
+blockquote{margin:var(--s-3) 0;padding:0 var(--s-5);font-size:var(--t-1);line-height:var(--lh-1);
+ color:var(--ink-2)}
+.quote-box{padding:var(--s-4) 0;margin:var(--s-5) 0;border-top:1px solid var(--rule);
+ border-bottom:1px solid var(--rule)}
 .quote-box p{font-size:var(--t0);line-height:var(--lh0);margin:0}
-.rsn{border:1px solid var(--rule);border-radius:var(--r-md);padding:18px 20px;margin-bottom:var(--s-3)}
-.rsn-no{font-size:var(--t-3);line-height:var(--lh-3);font-weight:600;color:var(--accent);margin-bottom:5px}
+.rsn{padding:var(--s-3) 0;border-top:1px solid var(--rule)}
+.rsn-no{font-size:var(--t-2);line-height:var(--lh-2);font-weight:600;color:var(--ink)}
 .rsn p{font-size:var(--t-1);line-height:var(--lh-1);color:var(--ink-2);margin:4px 0 0}
 
 /* ── lists ──────────────────────────────────────────────── */

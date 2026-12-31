@@ -56,6 +56,5 @@ footer.eod{max-width:var(--w);margin:var(--s-9) auto 0;padding-top:var(--s-5);
  .scroll.wide table,.scroll.wide th{font-size:var(--t-3)}
  .scroll.wide td{padding:5px 4px} .scroll.wide th{padding:0 4px 4px}
  pre{background:var(--surface-2)!important;color:var(--ink)!important;padding:var(--s-3) var(--s-4)}
- .bdg{padding:0 5px}
  .figcap{margin-bottom:16px}
 }

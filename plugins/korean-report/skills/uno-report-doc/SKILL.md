@@ -36,6 +36,12 @@ description: Create Korean technical and business document artifacts as self-con
 **섞지 않는다.** 문단이 긴 deck 은 deck의 `layout`이 어긋난 보고서로 읽히고,
 타일 배경을 쓴 paper 는 슬라이드를 잘못 인쇄한 것으로 읽힌다.
 
+**카드형 배치를 쓰지 않는다.** 상자 격자, 큰 숫자 카드, 왼쪽 색 띠 상자, 알약 모양 배지는
+내용과 무관하게 같은 모양을 만들어 자동 생성 문서로 읽힌다. 병렬 항목은 목록이나 표, 수치는 표의 행,
+결론은 본문 문장으로 쓴다. CSS 를 직접 작성해 상자를 추가하지 않는다. 대체 형식은
+`references/design.md` §4.8 에 있고 `qa.py` 가 상자의 반복과 `card` · `metric` class 를
+실패로 판정한다.
+
 ### 1.2 산출물 필요 여부
 
 문서 산출물을 요청받았을 때만 작성한다. 설명·요약·분석은 대화로 답한다.
@@ -58,12 +64,10 @@ HTML·PDF 산출물 요청이 아니다. 원본 `.md` 를 유지하고, HTML·PD
   Chromium 이 없으면 `qa.py` 가 설치 명령을 한 줄로 알리고 exit 2 로 종료한다.
 - 본문 글꼴은 `assets/fonts/`에 동봉되어 있다. 다른 글꼴을 쓰려면 사용 권한이 있는 WOFF2 파일을 준비한다.
 
-### 1.3 본문 구성
+### 1.4 본문 구성
 
-- **카드형 배치 금지** — 지표 타일, 테두리 상자 격자, 아이콘·제목·설명 묶음을 만들지 않는다.
-  핵심 수치는 표, 병렬 항목은 목록이나 표로 구성한다. `qa.py` 가 카드를 발견하면 실패한다.
-- **개조식 본문** — 문장 규약은 `uno-report-style` §1.0을 따른다.
-- **강조 상자** — callout은 한 절에 하나까지만 쓴다.
+- **개조식 본문** — 문장 규약은 `uno-report-style` §1.9 · §1.10을 따른다.
+- **callout** — 한 절에 하나까지만 쓴다.
 
 ---
 
@@ -217,7 +221,7 @@ python <스킬경로>/assets/qa.py out.html --shot shots/
 ```
 
 수식 마커·치환 토큰 잔존, 가로 넘침, 컨테이너를 초과하는 표, CSS 삽입 실패,
-viewBox 밖으로 나간 도해, 캡션 없는 도해를 검사하고 실패하면 exit 1 이다.
+viewBox 밖으로 나간 도해, 캡션 없는 도해, 카드형 배치를 검사하고 실패하면 exit 1 이다.
 
 **deck 은 인쇄 레이아웃까지 검사한다.** 타일이 한 쪽(A4 가로 210mm)을 초과하면
 실패하고 어느 타일이 몇 px 넘쳤는지 알린다. `.tile` 은 인쇄 시 `overflow:hidden`
@@ -275,7 +279,7 @@ viewBox 밖으로 나간 도해, 캡션 없는 도해를 검사하고 실패하�
 ## 7. 참고 파일
 
 - `references/design.md` — 색 · 타이포 · 컴포넌트 · 인쇄 규약 전체
-- `references/figures.md` — 도해 7종의 사용법과 좌표 규약
+- `references/figures.md` — 도해 6종의 사용법과 좌표 규약
 - `assets/paper_template.html` · `assets/deck_template.html`
 - `assets/css/tokens.css`
 - `assets/css/base.css` · `assets/css/paper.css` · `assets/css/deck.css`

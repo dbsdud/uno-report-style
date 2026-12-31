@@ -157,6 +157,82 @@ def test_single_hedge_passes():
     assert not [f for f in dense(text) if f.rule_id == "KRS-D-HEDGE"]
 
 
+# ── §1.9 개조식 자리의 문장 종결 ───────────────────────────────
+#
+# 표 셀과 목록 항목이 짧은 단일 문장으로 끝나면 명사형 종결을 제안한다.
+# 규칙·절차를 서술하는 항목은 문장이 맞는 자리라 길이로 거른다. 임계값이
+# 잠정값이므로 밀도 검사와 같이 `--heuristic` 에서만 본다.
+
+NOMINAL = "KRS-1.9-NOMINAL"
+STATUS_TABLE = "# 표본\n\n| 항목 | 상태 |\n|---|---|\n| 오버레이 계측 | 확인이 필요합니다 |\n"
+STATUS_LIST = "# 표본\n\n- 착수 시점 확정이 필요하다.\n- 검사 레시피를 확정하였다.\n"
+
+
+def nominal(text, heuristic=True):
+    return [f for f in lint.lint(text, "t.md", RULES, heuristic=heuristic)
+            if f.rule_id == NOMINAL]
+
+
+def test_nominal_thresholds_come_from_the_reference_table():
+    assert DENSITY["limits"]["개조식 문장 종결"] > 0
+
+
+def test_short_sentence_cell_is_flagged():
+    found = nominal(STATUS_TABLE)
+    assert [(f.line, f.tier) for f in found] == [(5, "의심")]
+
+
+def test_short_sentence_cell_with_period_is_flagged():
+    assert nominal(STATUS_TABLE.replace("필요합니다 |", "필요합니다. |"))
+
+
+def test_short_sentence_list_items_are_flagged():
+    assert [f.line for f in nominal(STATUS_LIST)] == [3, 4]
+
+
+@pytest.mark.parametrize("text", [STATUS_TABLE, STATUS_LIST])
+def test_nominal_rule_is_off_by_default(text):
+    assert not nominal(text, heuristic=False)
+
+
+@pytest.mark.parametrize("text", [
+    # 명사형 종결
+    "# 표본\n\n| 항목 | 상태 |\n|---|---|\n| 오버레이 계측 | 확인 필요 |\n",
+    "# 표본\n\n- 착수 시점 확정 필요\n",
+    "# 표본\n\n| 증상 | 원인 |\n|---|---|\n| 표가 페이지 폭 초과 | 열 수 과다 |\n",
+    # 규칙·절차를 서술하는 긴 항목
+    "# 표본\n\n- 계측 대상 로트는 양산 조건과 같은 레시피로 처리하고, 결과는 빈닝 기준과"
+    " 함께 기록하여 고객 합의서의 판정 조건과 대조한다.\n",
+    # 두 문장 이상
+    "# 표본\n\n- 레시피를 확정하였다. 다음 로트에 적용한다.\n",
+    # 다음 줄로 이어지는 항목
+    "# 표본\n\n- 레시피를 확정하였다.\n  다음 로트부터 적용한다.\n",
+    # 활용형 나열
+    "# 표본\n\n| 층위 | 표기 |\n|---|---|\n| 행위 서술 | 한정한다 · 이관한다 · 순연한다 |\n",
+    # teaching table · 인용 · 코드
+    "# 표본\n\n| 쓰지 않는다 | 쓴다 |\n|---|---|\n| 확인이 필요합니다 | 확인 필요 |\n",
+    "# 표본\n\n<!-- style-teaching -->\n| 사례 | 비고 |\n|---|---|\n| 수율이 개선되었다 | 문장형 |\n",
+    "# 표본\n\n| 항목 | 반환 |\n|---|---|\n| 검증 | `검증이 완료되었다` |\n",
+    "# 표본\n\n> - 착수 시점 확정이 필요하다.\n",
+    "# 표본\n\n```text\n- 착수 시점 확정이 필요하다.\n```\n",
+    "# 표본\n\n- 착수 시점 확정이 필요하다. <!-- style-exempt -->\n",
+])
+def test_nominal_rule_skips_sentence_positions_and_exempt_text(text):
+    assert not nominal(text)
+
+
+@pytest.mark.skipif(not (lint.morph and lint.morph.available()), reason="kiwipiepy 없음")
+def test_nominal_rule_survives_morphology_finding_on_the_same_line():
+    """형태 finding 과 겹치는 문자열 finding 을 버리는 중복 제거에 휩쓸리지 않는다."""
+    found = lint.lint("# 표본\n\n- 검사가 오늘 끝난다.\n", "t.md", RULES, heuristic=True)
+    assert {"KRS-M-STEM", NOMINAL} <= {f.rule_id for f in found}
+
+
+def test_nominal_rule_skips_html():
+    assert not [f for f in lint.lint("<td>확인이 필요합니다</td>", "t.html", RULES,
+                                     html=True, heuristic=True) if f.rule_id == NOMINAL]
+
+
 # ── §11 군더더기 구문 ───────────────────────────────────────────
 
 @pytest.mark.parametrize("before,after", [

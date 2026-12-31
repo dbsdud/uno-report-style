@@ -61,7 +61,7 @@ def test_figures_emitted_classes_are_all_defined_in_css():
 @pytest.mark.parametrize("cls", [
     # design.md 가 규정하는 컴포넌트. 문서에 있으면 CSS 에도 있어야 한다.
     "note", "warn", "finding", "claim", "cav",  # §4.3 콜아웃
-    "bdg", "meas", "impl", "none", "no",      # §4.1 상태 배지
+    "bdg", "meas", "impl", "none", "no",      # §4.1 상태 표기
     "figcap", "fig", "narrow",                # §5.4 캡션
     "gantt", "gbar", "gmark", "gaxis",        # figures.md §3 간트
     "hero", "rule", "meta", "cover",          # §3.1 덱 표지

@@ -118,7 +118,7 @@ def components():
 <ol class="concl"><li>결론 목록 항목</li><li>두 번째 결론</li></ol>
 <blockquote>blockquote — 인용한 원문.</blockquote>
 <div class="quote-box"><p>quote-box — 강조 인용.</p></div>
-<div class="rsn"><div class="rsn-no">근거 1</div><p>rsn — 근거 서술.</p></div>
+<div class="rsn"><div class="rsn-no">근거 1</div><p>rsn — 근거 항목.</p></div>
 <pre><span class="c"># code block</span>
 retryLimit = 3</pre>
 <p class="srcline">출처 — A사 계측 기록(가상) · 2026-08-31</p>'''
@@ -210,12 +210,12 @@ def deck_components():
 
 
 def deck():
-    # 인접 tile 은 배경을 공유하지 않는다. black 은 표지 전용이다(design.md §2.1) —
+    # 문서는 light 만 쓴다(design.md §2.1). 여기서는 surface 별 회귀를 보려고 배경을 바꾼다.
     # EOD tile 은 deck_template.html 이 이미 붙인다.
     cover = ('<section class="tile black cover" data-sg="cover"><div class="wrap">'
              '<h1 class="hero">styleguide · deck</h1><div class="rule"></div>'
              '<div class="meta">가상 사례 A사<br>2026-09-19</div></div></section>')
-    flow = fig_flow([("검사", "결함 좌표"), ("빈닝", "판정"), ("분석", "수율")])
+    flow = fig_flow([("검사", "결함 좌표"), ("빈닝", "판정"), ("분석", "수율")], highlight=1)
     compare = fig_compare([("계측 시간", 590, 900, "590초", "900초")], 1000)
     return "\n".join([
         cover,
