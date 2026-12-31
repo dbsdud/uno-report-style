@@ -22,14 +22,19 @@ lint.py — 한국어 보고 문서의 문체 규약 검사기.
 Markdown의 일반 표는 검사한다. 나쁜 예를 가르치는 teaching table, 코드 블록,
 인용문, inline code와 `style-exempt` 줄은 제외한다. HTML은 태그를 지우고
 `pre`·`code`·`script`·`style` block을 제외한 visible text를 검사한다.
+
+직접 실행할 때 `kiwipiepy` 가 없고 `uv` 가 있으면 `uv` 로 한 번 재실행하여 형태소 검사까지 수행한다.
 """
 from __future__ import annotations
 
 import argparse
 import hashlib
 import json
+import os
 import pathlib
 import re
+import shutil
+import subprocess
 import sys
 from collections import Counter
 
@@ -845,11 +850,40 @@ def summarize(found: list[Finding]) -> dict:
     }
 
 
-MORPH_SKIPPED = "형태소 검사를 수행하지 않았다 — python -m pip install kiwipiepy"
+MORPH_SKIPPED = (
+    "형태소 검사를 수행하지 않았다 — kiwipiepy 를 불러오지 못하였다. "
+    "uv 를 설치하면 자동으로 내려받는다: https://docs.astral.sh/uv/getting-started/installation/ "
+    "· uv 가 있으면 네트워크 연결을 확인한다"
+)
+UV_PYTHON = ("run", "-q", "--no-project", "--python", "3.12", "--with", "kiwipiepy==0.24.0", "python")
+UV_RERUN = "KRS_LINT_UV_RERUN"   # 재실행한 프로세스의 표식. 무한 재실행을 방지한다
 
 
 def morph_ready() -> bool:
     return morph is not None and morph.available()
+
+
+def rerun_with_uv(args: list[str]) -> int | None:
+    """kiwipiepy 를 갖춘 uv 환경에서 재실행하고 종료 코드를 반환한다. 재실행하지 못하면 None."""
+    uv = shutil.which("uv")
+    if not uv or os.environ.get(UV_RERUN):
+        return None
+    python = [uv, *UV_PYTHON]
+    try:
+        # uv 의 실패와 「위반 있음」 은 종료 코드가 같으므로 불러오기를 먼저 확인한다.
+        # -I: 작업 폴더의 파일을 모듈로 불러오지 않는다.
+        probe = subprocess.run(
+            [*python, "-I", "-c", "import kiwipiepy"], stdin=subprocess.DEVNULL,
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+        )
+        if probe.returncode == 0:
+            env = {**os.environ, UV_RERUN: "1"}
+            return subprocess.run([*python, str(HERE / "lint.py"), *args], env=env).returncode
+        reason = probe.stderr.strip()
+    except OSError as e:
+        reason = str(e)
+    print(f"uv 로 kiwipiepy 를 불러오지 못하였다\n{reason}", file=sys.stderr)
+    return None
 
 
 def report(found: list[Finding], skipped: tuple = ()) -> None:
@@ -985,6 +1019,10 @@ def main(argv=None) -> int:
 
     if args.json and args.format not in ("text", "json"):
         ap.error("--json과 다른 --format을 함께 사용할 수 없다")
+    if __name__ == "__main__" and not args.no_morph and not morph_ready():
+        code = rerun_with_uv(sys.argv[1:])
+        if code is not None:
+            return code
     output_format = "json" if args.json else args.format
     include_heuristics = args.heuristic or bool(args.tier and "의심" in args.tier)
     rule_cache: dict = {}

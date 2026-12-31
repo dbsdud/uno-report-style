@@ -520,6 +520,57 @@ def test_sarif_marks_skipped_run_unsuccessful(tmp_path, monkeypatch, capsys):
     assert run_["invocations"][0]["executionSuccessful"] is False
 
 
+# ── uv 재실행 ────────────────────────────────────────────────
+
+def _fake_uv(monkeypatch, *codes):
+    """uv 가 있는 PC 를 재현한다. 호출마다 codes 의 종료 코드를 차례로 반환한다."""
+    calls, left = [], list(codes)
+
+    def fake_run(cmd, **kw):
+        calls.append((cmd, kw))
+        return subprocess.CompletedProcess(cmd, left.pop(0), "", "error: 내려받기 실패")
+
+    monkeypatch.delenv(lint.UV_RERUN, raising=False)
+    monkeypatch.setattr(lint.shutil, "which", lambda name: "/bin/uv")
+    monkeypatch.setattr(lint.subprocess, "run", fake_run)
+    return calls
+
+
+@pytest.mark.parametrize("code", [0, 1, 2])
+def test_uv_rerun_keeps_arguments_and_exit_code(monkeypatch, code):
+    calls = _fake_uv(monkeypatch, 0, code)
+    assert lint.rerun_with_uv(["-", "--format", "json"]) == code
+    probe, rerun = calls
+    assert probe[1]["stdin"] == subprocess.DEVNULL, "확인 단계가 표준 입력을 소모한다"
+    assert rerun[0][-4:] == [str(LINT), "-", "--format", "json"]
+    assert "stdin" not in rerun[1] and "cwd" not in rerun[1]
+    assert rerun[1]["env"][lint.UV_RERUN]
+
+
+def test_uv_failure_falls_back_with_reason(monkeypatch, capsys):
+    """uv 의 실패도 종료 코드 1 이라 위반과 구분되지 않는다. 확인에 실패하면 재실행하지 않는다."""
+    calls = _fake_uv(monkeypatch, 1)
+    assert lint.rerun_with_uv(["-"]) is None
+    assert len(calls) == 1
+    assert "내려받기 실패" in capsys.readouterr().err
+
+
+def test_uv_rerun_happens_once(monkeypatch):
+    calls = _fake_uv(monkeypatch)
+    monkeypatch.setenv(lint.UV_RERUN, "1")
+    assert lint.rerun_with_uv(["-"]) is None
+    assert not calls
+
+
+def test_imported_linter_does_not_rerun(tmp_path, monkeypatch):
+    _no_morph(monkeypatch)
+    calls = _fake_uv(monkeypatch)
+    doc = tmp_path / "시험.md"
+    doc.write_text(CLEAN, encoding="utf-8")
+    assert lint.main([str(doc)]) == 3
+    assert not calls
+
+
 # ── 메타 갈래 · 인용 번역 · 외래어 정책 ───────────────────────
 
 @pytest.mark.parametrize("text", [
