@@ -16,12 +16,13 @@ lint.py — 한국어 보고 문서의 문체 규약 검사기.
 
     고침   기계적으로 교정할 수 있는 어미
     검토   문맥을 보고 선택하는 치환 규칙
-    제목   서술형·의문형·관형절형 제목
+    제목   서술형·의문형·관형절형 제목, 도해 안의 문장
     의심   --heuristic에서만 활성화되는 collocation
 
 Markdown의 일반 표는 검사한다. 나쁜 예를 가르치는 teaching table, 코드 블록,
 인용문, inline code와 `style-exempt` 줄은 제외한다. HTML은 태그를 지우고
 `pre`·`code`·`script`·`style` block을 제외한 visible text를 검사한다.
+SVG 파일도 HTML과 같이 검사하며, 도해 안의 문장형 제목·부제·라벨은 `제목`으로 보고한다.
 
 직접 실행할 때 `kiwipiepy` 가 없고 `uv` 가 있으면 `uv` 로 한 번 재실행하여 형태소 검사까지 수행한다.
 """
@@ -37,6 +38,7 @@ import shutil
 import subprocess
 import sys
 from collections import Counter
+from html import unescape
 
 for _s in (sys.stdin, sys.stdout, sys.stderr):
     try:
@@ -405,7 +407,7 @@ def html_headings(text: str):
     """typesetting 을 거친 제목을 요소 단위로 낸다.
 
     줄 단위로 훑으면 생성기가 개행 없이 이어 붙인 제목을 놓친다.
-    도해는 SVG text 로 나가므로 h1~h6 은 언제나 문서 제목이다.
+    도해의 글은 `_figure_findings` 가 따로 판정한다.
     """
     masked = HTML_SKIP_BLOCK.sub(_blank, text)
     for m in HTML_H.finditer(masked):
@@ -479,6 +481,8 @@ def lint(text: str, name: str = "-", rules=None, html: bool = False,
     out = _dedupe(out)
     if heuristic:      # 단위 전체를 가리키므로 형태 finding 과의 중복 제거 대상이 아니다
         out += _nominal_findings(name, text, html, load_density())
+    if html:      # 요소 전체를 가리키므로 위와 같다
+        out += _figure_findings(name, text)
     out.sort(key=lambda f: (f.line, f.col, f.rule_id))
     return out
 
@@ -715,6 +719,43 @@ def _outline_findings(name, segments) -> list[Finding]:
             block.append((no, text))
         prev = no
     flush()
+    return out
+
+
+# greedy: 중첩된 svg 도 포함한다
+SVG_AREA = re.compile(r"<svg\b.*</svg\s*>", re.I | re.S)
+COMMENT = re.compile(r"<!--.*?-->", re.S)
+FIGURE_TEXT = re.compile(r"<(text|title|foreignObject)\b[^>]*>(.*?)</\1\s*>", re.I | re.S)
+# 라벨은 붙여 쓴 명사(인력소요)와 `5분마다` · `아니요` · `아젠다` 가 흔해 _ENDING 보다 예외가 많다
+_FIGURE_ENDING = (r"(?:(?<!\s[과최])(?<![마보람젠])다|(?<![필중주개수소니])요|까|십시오"
+                  r"|[은는]가|[인한]가(?=\?))")
+FIGURE_SENTENCE = re.compile(rf"[가-힣]{_FIGURE_ENDING}(?:[.?!]+(?=[\s)]|$)|\W*(?:\([^()]*\)\W*)?$)")
+
+
+def _figure_findings(name, text: str) -> list[Finding]:
+    """§1.1 — 도해 안의 제목 · 부제 · 라벨이 문장이다.
+
+    tspan 으로 여러 줄이 된 글은 요소 하나로 합쳐 판정한다.
+    """
+    masked = COMMENT.sub(_blank, HTML_SKIP_BLOCK.sub(_blank, text))
+    area = SVG_AREA.search(masked)
+    if not area:
+        return []
+    lines = text.splitlines()
+    out = []
+    for m in FIGURE_TEXT.finditer(masked, area.start(), area.end()):
+        body = TAG.sub(_blank, m.group(2))
+        label = re.sub(r"\s+", " ", unescape(body)).strip()
+        if not FIGURE_SENTENCE.search(" " + QUOTED.sub("X", label)):
+            continue
+        at = m.start(2) + len(body) - len(body.lstrip())
+        first = masked.count("\n", 0, at)
+        if any(EXEMPT in ln for ln in lines[first:masked.count("\n", 0, m.end()) + 1]):
+            continue
+        out.append(Finding(
+            name, first + 1, at - masked.rfind("\n", 0, at), "제목", "§1.1 제목은 명사구", label,
+            "명사형으로 고친다. 설명 문장은 삭제하고 본문에 기재한다", label[:80], "KRS-1.1-FIGURE",
+        ))
     return out
 
 
@@ -1046,7 +1087,7 @@ def main(argv=None) -> int:
                 print(f"파일이 없다: {path}", file=sys.stderr)
                 return 2
             text = path.read_text(encoding="utf-8")
-            html = path.suffix.lower() in (".html", ".htm")
+            html = path.suffix.lower() in (".html", ".htm", ".svg")
         rules = rules_for(None if name == "-" else path)
 
         if args.fix and name != "-":
